@@ -1,0 +1,23 @@
+:root {
+    --bg: #f6f7f9;
+    --panel: #fff;
+    --ink: #1d2330;
+    --mute: #6b7280;
+    --line: #e5e7eb;
+    --topbar: #151b28;
+    --topbar-sub: #9aa4b8;
+    --accent: #ffb35c;
+    --font: Inter, system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--ink);
+}
