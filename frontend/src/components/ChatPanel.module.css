@@ -1,0 +1,79 @@
+.panel {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+}
+
+.user {
+    align-self: flex-end;
+    max-width: 92%;
+    background: var(--topbar);
+    color: #fff;
+    padding: 12px 14px;
+    border-radius: 14px 14px 4px 14px;
+    line-height: 1.45;
+}
+
+.plan {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+.answer {
+    background: var(--answer-bg);
+    border: 1px solid var(--answer-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    line-height: 1.5;
+}
+
+.answer p {
+    margin: 0;
+}
+
+.answer strong {
+    color: var(--answer-strong);
+}
+
+.input {
+    margin-top: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 8px 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    font: inherit;
+    color: var(--ink);
+}
+
+.input button {
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    background: var(--topbar);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}

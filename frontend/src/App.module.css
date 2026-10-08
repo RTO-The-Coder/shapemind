@@ -1,0 +1,13 @@
+.main {
+    display: grid;
+    grid-template-columns: var(--panel-w) 1fr;
+    height: calc(100vh - var(--topbar-h));
+}
+
+.stage {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}

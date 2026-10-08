@@ -1,0 +1,36 @@
+.stage {
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.title {
+    margin: 0;
+    font-size: 17px;
+}
+
+.subtitle {
+    color: var(--mute);
+    font-size: 13px;
+}
+
+.legend {
+    margin-left: auto;
+    display: flex;
+}
+
+.board {
+    flex: 1;
+    min-height: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}

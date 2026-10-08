@@ -44,6 +44,14 @@ The real AI must solve these. Phase 1's UI still uses the 5 screenshots as its v
 
 **Later:** `right_triangle_solve`, `add_decoration` (tree, sun, ground, ladder, wall, building, person), `shape_polygon`, `boolean_op`, and the rest of spec §9.
 
+## Conversation UI (decided 2026-10-08)
+- **Before the first question:** a big input box at the top of the left panel; the right side shows an empty canvas with a hint.
+- **After the first question:** the big box goes away; a small input box at the bottom for follow-up questions.
+- **Follow-ups can chain:** "make it 90°", then "make it 80°", then "make it 70°". Each follow-up shows its own question, agent plan and answer.
+- **Left panel:** the current question and its agent plan are shown fully. Older questions scroll up; their agent plans are collapsed to one line ("▸ 6 tool calls"), click to open.
+- **Right panel:** always the current diagram and current result cards.
+- **New problem button:** empties everything and goes back to the big input box; also starts a fresh session on the backend. Clicking an example chip = new problem with that example. (Exact position decided in Phase 1.)
+
 ---
 
 ## Phase 0: Setup
@@ -74,9 +82,10 @@ The real AI must solve these. Phase 1's UI still uses the 5 screenshots as its v
 4. Scene JSON format: Python + TypeScript, 12 object types.
 5. `renderScene`: our function that turns Scene JSON into JSXGraph calls (JSXGraph does the painting), reusing the mockup code. Auto-fit, step reveal, hover highlight.
 6. Sample data for the 5 screenshot scenarios, values from `vals.js`.
-7. EN/DE/FR text files and number formatting (8.40 / 8,40); instant switching.
-8. A comparison page: screenshot next to the app.
-9. Picture tests, used only to catch later breakage; not an approval gate.
+7. EN/DE/FR UI text and instant switching of UI text. The frontend never translates the answer.
+8. Empty state with the big input box, the New problem button, and a sample with follow-up questions (older agent plans collapsed).
+9. A comparison page: screenshot next to the app.
+10. Picture tests, used only to catch later breakage; not an approval gate.
 
 **Concepts:** Scene JSON + `renderScene`, JSXGraph, i18next, CSS Modules, Zustand.
 
@@ -129,6 +138,7 @@ The real AI must solve these. Phase 1's UI still uses the 5 screenshots as its v
 6. The 3 problems as example chips.
 7. Run log `logs/runs.jsonl`.
 8. An end-to-end test with a scripted fake AI.
+9. New problem starts a fresh backend session.
 
 **Drawings for the 3 problems:**
 - relay: like screenshot 1;
@@ -140,15 +150,16 @@ A sketch of each is shown in the chat for Ritesh's OK first.
 **Done when:** the 3 problems work live in the browser with the local model.
 
 ## Phase 4b: German and French answers
-**Goal:** the AI understands DE/FR questions and answers in the same language, with school terms and decimal commas.
+**Goal:** the AI understands DE/FR questions and answers in the language chosen in the switcher, with school terms and decimal commas.
+
+**Language rule (decided 2026-10-08):** the user selects a language first; we assume the question is in that language (no detection) and answer in it. The whole answer stays in that language when the switcher changes later. After the reply, the user may ask for it to be translated into another language.
 
 **Steps:**
-1. Language rules 11–16 in the prompt.
+1. Language rules in the prompt ("always reply in {ui_language}", terms, decimal comma, French spacing).
 2. The glossary injected per language.
 3. Local notation (`4,2 km`), with a helper warning.
-4. `answer_language` sent to the UI.
-5. A "Translate answer" link.
-6. The 3 problems in DE/FR: Ritesh reviews the German; the French gets a native check before going public.
+4. Translating a reply into another language on request (how the user asks: decided together then).
+5. The 3 problems in DE/FR: Ritesh reviews the German; the French gets a native check before going public.
 
 **Done when:** the 3 problems work in DE and FR with the same numbers, in the right language, with the right terms.
 
@@ -167,10 +178,22 @@ A sketch of each is shown in the chat for Ritesh's OK first.
 - The clarification flow.
 - Conversation memory for follow-ups.
 - Injection resistance.
-- UI error states and a Clear button.
+- UI error states (the New problem button is already built in Phase 1).
+- Follow-up chains (90° → 80° → 70°).
 - Reveal timing and two-solution colouring.
 
 **Done when:** all 6 cases behave correctly in the browser (EN).
+
+## Phase 5b: Compare versions
+**Goal:** after follow-ups, the user can compare the versions (e.g. 60° → 90° → 80° → 70°).
+
+**Build:**
+- Each answer keeps a copy of its drawing (Scene JSON) and values.
+- **"Show earlier versions" checkbox** (off by default): older versions drawn faint and dashed behind the current one, in the **same single diagram**, full size. The canvas zooms out a little if needed so all versions fit.
+- **Compare tab** next to the result cards: a table of key values per version (e.g. side c, area, R for 60° / 90° / 80° / 70°). It replaces the cards while open, so the diagram keeps its size. The numbers come from earlier tool results; nothing new is calculated.
+- Both controls appear only after a follow-up. With one question, the screen looks like screenshot 1.
+
+**Done when:** a 60° → 90° → 80° → 70° chain shows the ghosts and the correct table.
 
 ## Phase 6: Quality checks
 **Concept:** a unit test (code, always the same result) is different from an eval (AI, run several times and count).

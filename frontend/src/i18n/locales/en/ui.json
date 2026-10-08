@@ -1,0 +1,17 @@
+{
+    "topbar": {
+        "subtitle": "AI agent · SymPy · NumPy · Shapely · JSXGraph",
+        "examples": {
+            "triangle": "Triangle",
+            "trig": "Trig graphs",
+            "word": "Word problem",
+            "overlap": "Overlap",
+            "ambiguous": "Two answers"
+        }
+    },
+    "chat": {
+        "plan": "Agent plan · tool calls",
+        "placeholder": "Ask ShapeMind to draw or solve something…",
+        "send": "Send"
+    }
+}

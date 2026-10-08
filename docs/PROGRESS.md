@@ -7,11 +7,16 @@ Plan: [PLAN.md](PLAN.md). Each phase ends with Ritesh's OK.
 - [x] Backend: Python 3.12 venv, FastAPI, `/api/health`, first pytest test
 - [x] Frontend: React + TypeScript + Vite, dark top bar with logo
 - [x] `.env` / `.env.example`, `.gitignore`, Makefile (`make install`, `make dev`, `make test`)
-- [ ] First commit pushed to GitHub
-- [ ] Ritesh's OK
+- [x] First commit pushed to GitHub
+- [x] Ritesh's OK
 
 ## Phase 1: Screens like the screenshots (no AI)
-- [ ] Not started
+- [x] Colours, fonts (Inter) and page layout
+- [x] UI text in EN/DE/FR (i18next, `ui.json`)
+- [x] Top bar: example chips and EN · DE · FR switcher
+- [x] Left panel: question bubble, tool cards (tag, code line, result line), answer box (react-markdown), input box
+- [ ] Right panel: title, subtitle, library tags, drawing box (in progress), result cards
+- [ ] Scene JSON, renderScene, the 5 sample screens, DE/FR samples, empty state + New problem + follow-up sample, comparison page, picture tests
 
 ## Phase 2: Maths tools (7)
 - [ ] Not started
