@@ -1,6 +1,7 @@
 .main {
     display: grid;
     grid-template-columns: var(--panel-w) 1fr;
+    grid-template-rows: minmax(0, 1fr);
     height: calc(100vh - var(--topbar-h));
 }
 

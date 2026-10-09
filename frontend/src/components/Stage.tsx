@@ -1,5 +1,7 @@
 import type { Turn } from "../chat/types";
+import { Board } from "./Board";
 import { LibraryTag } from "./LibraryTag";
+import { ResultCards } from "./ResultCards";
 import styles from './Stage.module.css';
 
 export function Stage({ turn }: { turn: Turn }) {
@@ -7,7 +9,7 @@ export function Stage({ turn }: { turn: Turn }) {
     const libraries = [...new Set(turn.toolCalls.map((call) => call.library))];
 
     return (
-        <section className={styles.stages}>
+        <section className={styles.stage}>
             <div className={styles.head}>
                 <h2 className={styles.title}>{turn.title}</h2>
                 <span className={styles.subtitle}>· {turn.subtitle}</span>
@@ -17,7 +19,8 @@ export function Stage({ turn }: { turn: Turn }) {
                     ))}
                 </div>
             </div>
-            <div className={styles.board} />
+            <Board scene={turn.scene} />
+            <ResultCards cards={turn.cards} />
         </section>
     )
 }

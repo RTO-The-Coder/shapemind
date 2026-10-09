@@ -79,7 +79,7 @@ The real AI must solve these. Phase 1's UI still uses the 5 screenshots as its v
    - top bar with chips and the EN · DE · FR switcher;
    - question bubble, tool-call cards, answer box, input;
    - stage title and tags, canvas, result cards.
-4. Scene JSON format: Python + TypeScript, 12 object types.
+4. Scene JSON format: TypeScript, 12 object types (Python version in Phase 2, which then generates the TypeScript file).
 5. `renderScene`: our function that turns Scene JSON into JSXGraph calls (JSXGraph does the painting), reusing the mockup code. Auto-fit, step reveal, hover highlight.
 6. Sample data for the 5 screenshot scenarios, values from `vals.js`.
 7. EN/DE/FR UI text and instant switching of UI text. The frontend never translates the answer.
@@ -97,6 +97,7 @@ The real AI must solve these. Phase 1's UI still uses the 5 screenshots as its v
 **Build:**
 - `ToolResult` (values, exact forms, ids, drawing instructions, warnings, errors).
 - The workspace (ids like `T1`).
+- Scene JSON as Pydantic models; generate `frontend/src/scene/types.ts` from them (JSON Schema → `json-schema-to-typescript`).
 - Safety: 3 s time limit, size limits, `safe_expr` whitelist parser (never `eval`).
 - The 7 tools.
 - Language helpers: `notation.py` (`2,5` = 2.5) and `glossary.py`.

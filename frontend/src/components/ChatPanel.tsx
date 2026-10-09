@@ -9,19 +9,21 @@ export function ChatPanel({ turn }: { turn: Turn }) {
 
     return (
         <section className={styles.panel}>
-            <div className={styles.user}>
-                {turn.prompt}
-            </div>
+            <div className={styles.turns}>
+                <div className={styles.user}>
+                    {turn.prompt}
+                </div>
 
-            <div className={styles.plan}>
-                <div className={styles.label}>{tran("chat.plan")}</div>
-                {turn.toolCalls.map((call) => (
-                    <ToolCallCard key={call.n} call={call} />
-                ))}
-            </div>
+                <div className={styles.plan}>
+                    <div className={styles.label}>{tran("chat.plan")}</div>
+                    {turn.toolCalls.map((call) => (
+                        <ToolCallCard key={call.n} call={call} />
+                    ))}
+                </div>
 
-            <div className={styles.answer}>
-                <Markdown>{turn.answer}</Markdown>
+                <div className={styles.answer}>
+                    <Markdown>{turn.answer}</Markdown>
+                </div>
             </div>
 
             <form className={styles.input} onSubmit={(e) => e.preventDefault()}>

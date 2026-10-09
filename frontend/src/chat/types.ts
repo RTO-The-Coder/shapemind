@@ -1,4 +1,5 @@
 import type { Language } from "../i18n";
+import type { Scene } from "../scene/types";
 
 export type Library = "sympy" | "numpy" | "shapely" | "scene" | "llm";
 
@@ -9,6 +10,12 @@ export type ToolCall = {
     result: string;
 }
 
+export type ResultCard = {
+    label: string;
+    value: string;
+    note: string;
+}
+
 export type Turn = {
     language: Language;
     prompt: string;
@@ -16,4 +23,6 @@ export type Turn = {
     answer: string;
     title: string;
     subtitle: string;
+    cards: ResultCard[];
+    scene: Scene;
 }
