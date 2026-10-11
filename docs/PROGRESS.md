@@ -15,8 +15,10 @@ Plan: [PLAN.md](PLAN.md). Each phase ends with Ritesh's OK.
 - [x] UI text in EN/DE/FR (i18next, `ui.json`)
 - [x] Top bar: example chips and EN · DE · FR switcher
 - [x] Left panel: question bubble, tool cards (tag, code line, result line), answer box (react-markdown), input box
-- [ ] Right panel: title, subtitle, library tags, drawing box (in progress), result cards
-- [ ] Scene JSON, renderScene, the 5 sample screens, DE/FR samples, empty state + New problem + follow-up sample, comparison page, picture tests
+- [x] Right panel: title, subtitle, library tags, drawing box, result cards
+- [x] Scene JSON types (12 shapes) and renderScene (11 shapes + decorations: tree, sun, ground, emoji fallback; `arc` added when needed)
+- [x] The 5 sample screens; the chips switch between them
+- [ ] Auto-fit, DE/FR samples, empty state + New problem + follow-up sample, comparison page, picture tests
 
 ## Phase 2: Maths tools (7)
 - [ ] Not started

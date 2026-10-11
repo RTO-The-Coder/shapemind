@@ -1,6 +1,7 @@
 import JXG from "jsxgraph";
 import { INK, ROLE_COLOURS } from './colours';
 import type { PointRef, Scene, Shape } from "./types";
+import { drawDecoration } from "./decorations";
 
 export function rendererScene(board: JXG.Board, scene: Scene) {
     const byId = new Map<string, unknown>();
@@ -30,7 +31,7 @@ function draw(board: JXG.Board, shape: Shape, ref: (p: PointRef) => unknown) {
             });
         case "polygon":
             return board.create("polygon", shape.vertices.map(ref), {
-                fillColor: colour?.fill ?? ROLE_COLOURS.primary.fill, fillOpacity: 0.25,
+                fillColor: colour?.fill ?? ROLE_COLOURS.primary.fill, fillOpacity: shape.role === "result" ? 0.55 : 0.25,
                 borders: { strokeColor: colour?.stroke ?? ROLE_COLOURS.primary.stroke, strokeWidth: 2.5, dash },
             });
         case "text":
@@ -50,6 +51,24 @@ function draw(board: JXG.Board, shape: Shape, ref: (p: PointRef) => unknown) {
                 fillOpacity: shape.square ? 0 : 0.15,
                 label: { fontSize: 13, color: stroke },
             });
+        case "line":
+            return board.create("line", shape.through.map(ref), {
+                strokeColor: stroke, strokeWidth: 1.5, dash,
+            });
+        case "ray":
+            return board.create("line", [ref(shape.from), ref(shape.through)], {
+                straightFirst: false, straightLast: true, strokeColor: stroke, strokeWidth: 1.5, dash,
+            });
+        case "curve":
+            return board.create("curve", [shape.xs, shape.ys], {
+                strokeColor: stroke, strokeWidth: 3, dash,
+            });
+        case "arrow":
+            return board.create("arrow", [ref(shape.from), ref(shape.to)], {
+                strokeColor: stroke, strokeWidth: 2, dash,
+            });
+        case "decoration":
+            return drawDecoration(board, shape);
         default:
             return undefined; // the other 8 types come in 7b–7d
     }
