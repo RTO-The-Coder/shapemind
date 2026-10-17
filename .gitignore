@@ -7,3 +7,8 @@ __pycache__/
 node_modules/
 dist/
 logs/
+
+# kept locally, not in git
+docs/DECISIONS.md
+docs/SHAPEMIND_SPEC.md
+reference-mockup/
