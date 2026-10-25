@@ -44,7 +44,7 @@ def triangle_from_sas(
     }
 
     exact = {}
-    for name, expr in {"c": c, "aree": triangle.area}.items():
+    for name, expr in {"c": c, "area": triangle.area}.items():
         text = exact_text(expr=expr)
         if text:
             exact[name] = text
