@@ -50,6 +50,21 @@ def triangle_from_sas(
 
 
 @agent.tool
+def triangle_from_sss(
+    ctx: RunContext[Workspace], a: float, b: float, c: float
+) -> ToolResult:
+    """Build a triangle when all three sides are known.
+    Returns angles A, B, C, area and the triangle id.
+
+    Args:
+        a: First side length
+        b: Second side length
+        c: Third side length
+    """
+    return geometry.triangle_from_sss(ctx.deps, a=a, b=b, c=c)
+
+
+@agent.tool
 def circumcircle(ctx: RunContext[Workspace], triangle_id: str) -> ToolResult:
     """The circle through all three corners of a triangle built earlier.
     Returns radius R and centre.

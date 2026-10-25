@@ -21,6 +21,7 @@ def check(agent_run: AgentRun, tools: list[str], values: dict[str, float]) -> bo
 
 
 SAS = "triangle_from_sas"
+SSS = "triangle_from_sss"
 CIRCLE = "circumcircle"
 RELAY = {"c": 6.5588, "R": 3.4482}
 
@@ -48,14 +49,29 @@ CASES = [
     ),
     (
         "Triangle with sides 3, 4 and 6. What is its area?",
-        [],
-        {},
-    ),  # no tool fits: must refuse
+        [SSS],
+        {"area": 5.3327},
+    ),
     (
         "Triangle with sides 20, 21 and 30. What is its area?",
-        [],
-        {},
-    ),  # the trap: must refuse
+        [SSS],
+        {"area": 209.4814},
+    ),
+    (
+        "Triangle with sides 20, 21 and 29. What is its area?",
+        [SSS],
+        {"area": 210},
+    ),
+    (
+        "The sides of a triangle are 65, 33 and 56. Find the area.",
+        [SSS],
+        {"area": 924},
+    ),
+    (
+        "A triangle has sides 2.8, 4.5 and 5.3. How big is its area?",
+        [SSS],
+        {"area": 6.3},
+    ),
 ]
 
 passed = 0
