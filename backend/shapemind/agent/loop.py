@@ -65,6 +65,22 @@ def triangle_from_sss(
 
 
 @agent.tool
+def triangle_from_ssa(
+    ctx: RunContext[Workspace], a: float, b: float, angle_a_deg: float
+) -> ToolResult:
+    """Build a triangle from two sides a, b and an angle A that is NOT between them
+    (angle A is opposite side a). There can be 0, 1 or 2 triangles.
+    Returns solution_count and the values of each triangle by id, e.g. T1.c and T2.c.
+
+    Args:
+        a: Side opposite angle A
+        b: The other known side
+        angle_a_deg: Angle A in degrees, opposite side a
+    """
+    return geometry.triangle_from_ssa(ctx.deps, a=a, b=b, angle_a_deg=angle_a_deg)
+
+
+@agent.tool
 def circumcircle(ctx: RunContext[Workspace], triangle_id: str) -> ToolResult:
     """The circle through all three corners of a triangle built earlier.
     Returns radius R and centre.

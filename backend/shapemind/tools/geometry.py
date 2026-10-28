@@ -1,6 +1,6 @@
 import re
 
-from sympy import Rational, Triangle, deg
+from sympy import Point, Rational, Triangle, asin, cos, deg, pi, sin
 
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
@@ -105,6 +105,99 @@ def triangle_from_sss(ws: Workspace, a: float, b: float, c: float) -> ToolResult
         values=values,
         exact=exact,
         ids=[tid],
+    )
+
+
+def triangle_from_ssa(
+    ws: Workspace, a: float, b: float, angle_a_deg: float
+) -> ToolResult:
+    """Build 0, 1 or 2 triangles from sides a, b and the angle A opposite side a (degrees)."""
+    if a <= 0 or b <= 0:
+        return ToolResult(
+            ok=False, summary="Invalid input", error="Sides must be greater than 0."
+        )
+    if not 0 < angle_a_deg < 180:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="The angle must be between 0° and 180°.",
+        )
+
+    side_a, side_b, angle_a = (Rational(str(x)) for x in (a, b, angle_a_deg))
+    height = side_b * sin(
+        angle_a * pi / 180
+    )  # shortest distance from C to the ray at A
+    sin_b = height / side_a  # exact, e.g. 10·sin(2π/9)/7
+    if sin_b > 1:
+        return ToolResult(
+            ok=False,
+            summary="No such triangle",
+            values={"solution_count": 0},
+            error=f"a = {a:g} is too short: it must be at least b·sin A ≈ {float(height):.2f} to reach the third side.",
+        )
+
+    angle_b1 = deg(asin(sin_b))
+    candidates = [angle_b1] if sin_b == 1 else [angle_b1, 180 - angle_b1]
+    angles_b = [
+        angle for angle in candidates if angle_a + angle < 180
+    ]  # C must stay > 0
+    if not angles_b:
+        return ToolResult(
+            ok=False,
+            summary="No such triangle",
+            values={"solution_count": 0},
+            error=f"Angle A = {angle_a_deg:g}° is not acute, so side a must be longer than b = {b:g}.",
+        )
+
+    sin_a, cos_a = sin(angle_a * pi / 180), cos(angle_a * pi / 180)
+    corner_a, corner_c = (
+        Point(0, 0),
+        Point(side_b, 0),
+    )  # spec layout: A at origin, C on the x-axis
+    values = {"solution_count": float(len(angles_b))}
+    exact = {}
+    ids = []
+
+    for angle_b in angles_b:
+        angle_c = 180 - angle_a - angle_b
+        c = side_a * sin(angle_c * pi / 180) / sin_a  # law of sines
+        corner_b = Point(c * cos_a, c * sin_a)
+        triangle = Triangle(corner_a, corner_c, corner_b)  # anticlockwise, so area > 0
+        tid = ws.add("T", triangle)
+        ids.append(tid)
+
+        triangle_values = {
+            "a": float(a),
+            "b": float(b),
+            "c": float(c),
+            "A": float(angle_a_deg),
+            "B": float(angle_b),
+            "C": float(angle_c),
+            "area": float(triangle.area),
+            "B_x": float(corner_b.x),
+            "B_y": float(corner_b.y),
+        }
+        values.update({f"{tid}.{name}": v for name, v in triangle_values.items()})
+
+        for name, expr in {"c": c, "area": triangle.area}.items():
+            text = exact_text(expr=expr)
+            if text:
+                exact[f"{tid}.{name}"] = text
+
+    c_text = " / ".join(f"{values[f'{tid}.c']:.2f}" for tid in ids)
+    if len(ids) == 1:
+        summary, warnings = f"Triangle {ids[0]} created · c ≈ {c_text}", []
+    else:
+        summary = f"2 triangles {', '.join(ids)} · c ≈ {c_text}"
+        warnings = ["Two triangles fit the data: present both."]
+
+    return ToolResult(
+        ok=True,
+        summary=summary,
+        values=values,
+        exact=exact,
+        ids=ids,
+        warnings=warnings,
     )
 
 

@@ -4,10 +4,17 @@ from shapemind.agent.models import AgentRun
 RUNS = 2  # how often each question is asked
 
 
-def check(agent_run: AgentRun, tools: list[str], values: dict[str, float]) -> bool:
-    """True if the agent called exactly these tools and the results hold these values."""
+def check(
+    agent_run: AgentRun, tools: list[str], values: dict[str, float], phrases: list[str]
+) -> bool:
+    """True if the agent called exactly these tools, the results hold these values
+    and the answer contains these phrases (upper/lower case ignored)."""
     called = [step.tool for step in agent_run.steps]
     if called != tools:
+        return False
+
+    answer = agent_run.answer.lower()
+    if not all(phrase.lower() in answer for phrase in phrases):
         return False
 
     found = {}
@@ -22,6 +29,7 @@ def check(agent_run: AgentRun, tools: list[str], values: dict[str, float]) -> bo
 
 SAS = "triangle_from_sas"
 SSS = "triangle_from_sss"
+SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
 SCENARIO_1 = {  # spec §16.1
     "c": 6.2450,
@@ -33,6 +41,16 @@ SCENARIO_1 = {  # spec §16.1
     "center_x": 3.5,
     "center_y": 0.8660,
 }
+SCENARIO_5 = {  # spec §16.5
+    "T1.B": 66.6742,
+    "T1.C": 73.3258,
+    "T1.c": 10.4322,
+    "T1.area": 33.5283,
+    "T2.B": 113.3258,
+    "T2.C": 26.6742,
+    "T2.c": 4.8887,
+    "T2.area": 15.7121,
+}
 
 # (question, tools the agent must call in order, values the results must hold)
 CASES = [
@@ -40,53 +58,85 @@ CASES = [
         "Triangle with sides 5 and 7 and a 60° angle between them. Find the missing side, the angles, the area, and draw its circumcircle.",
         [SAS, CIRCLE],
         SCENARIO_1,
+        [],
     ),
     (
         "Two sides of a triangle are 5 and 7, with an angle of 60 degrees between them. How long is the third side, what are the angles and the area, and where is the circumcircle and how big is it?",
         [SAS, CIRCLE],
         SCENARIO_1,
+        [],
     ),
     (
         "Sides 9 and 11 with 40 degrees between them. How long is the third side?",
         [SAS],
         {"c": 7.0939},
+        [],
     ),
     (
         "Triangle with sides 3, 4 and 6. What is its area?",
         [SSS],
         {"area": 5.3327},
+        [],
     ),
     (
         "Triangle with sides 20, 21 and 30. What is its area?",
         [SSS],
         {"area": 209.4814},
+        [],
     ),
     (
         "Triangle with sides 20, 21 and 29. What is its area?",
         [SSS],
         {"area": 210},
+        [],
     ),
     (
         "The sides of a triangle are 65, 33 and 56. Find the area.",
         [SSS],
         {"area": 924},
+        [],
     ),
     (
         "A triangle has sides 2.8, 4.5 and 5.3. How big is its area?",
         [SSS],
         {"area": 6.3},
+        [],
+    ),
+    (
+        "Triangle with a = 7, b = 10 and angle A = 40°. Solve it.",
+        [SSA],
+        SCENARIO_5,
+        ["10.43", "4.89"],
+    ),
+    (
+        "Two sides of a triangle are 7 and 10. The angle opposite the side of length 7 is 40 degrees. Find the triangle.",
+        [SSA],
+        SCENARIO_5,
+        ["10.43", "4.89"],
+    ),
+    (
+        "Triangle with a = 3, b = 10 and angle A = 40°. Solve it.",
+        [SSA],
+        {"solution_count": 0},
+        ["no triangle"],
+    ),
+    (
+        "Triangle with a = 12, b = 10 and angle A = 40°. Solve it.",
+        [SSA],
+        {"solution_count": 1, "T1.c": 17.7937},
+        ["17.79"],
     ),
 ]
 
 passed = 0
 total = 0
 
-for question, tools, values in CASES:
+for question, tools, values, phrases in CASES:
     print("\n" + "=" * 80)
     print("QUESTION:", question)
     for i in range(RUNS):
         agent_run = run(question=question)
-        ok = check(agent_run=agent_run, tools=tools, values=values)
+        ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
         total += 1
         passed += ok
 
@@ -99,4 +149,4 @@ for question, tools, values in CASES:
         print("ANSWER:", agent_run.answer)
 
 print("\n" + "=" * 80)
-print(f"Number checks passed: {passed} / {total}")
+print(f"Checks passed: {passed} / {total}")

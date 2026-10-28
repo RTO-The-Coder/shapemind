@@ -1,6 +1,11 @@
 from pytest import approx, mark
 
-from shapemind.tools.geometry import circumcircle, triangle_from_sas, triangle_from_sss
+from shapemind.tools.geometry import (
+    circumcircle,
+    triangle_from_sas,
+    triangle_from_sss,
+    triangle_from_ssa,
+)
 from shapemind.tools.workspace import Workspace
 
 
@@ -81,3 +86,63 @@ def test_circumcircle_of_sss_triangle():
 
     assert result.ok
     assert result.values["R"] == approx(2.5)
+
+
+SCENARIO_5 = {  # spec §16.5: a = 7, b = 10, A = 40°
+    "T1.B": 66.6742,
+    "T1.C": 73.3258,
+    "T1.c": 10.4322,
+    "T1.area": 33.5283,
+    "T1.B_x": 7.9915,
+    "T1.B_y": 6.7057,
+    "T2.B": 113.3258,
+    "T2.C": 26.6742,
+    "T2.c": 4.8887,
+    "T2.area": 15.7121,
+    "T2.B_x": 3.7450,
+    "T2.B_y": 3.1424,
+}
+
+
+def test_ssa_two_triangles():
+    result = triangle_from_ssa(Workspace(), 7, 10, 40)
+
+    assert result.ok
+    assert result.ids == ["T1", "T2"]
+    assert result.values["solution_count"] == 2
+    assert result.warnings
+    for name, expected in SCENARIO_5.items():
+        assert result.values[name] == approx(expected=expected, abs=1e-4), name
+
+
+def test_ssa_one_triangle():
+    result = triangle_from_ssa(Workspace(), 12, 10, 40)
+
+    assert result.ids == ["T1"]
+    assert result.values["solution_count"] == 1
+    assert not result.warnings
+    assert result.values["T1.c"] == approx(17.7937, abs=1e-4)
+
+
+def test_ssa_right_angle_is_one_triangle():
+    result = triangle_from_ssa(Workspace(), 5, 10, 30)
+
+    assert result.ids == ["T1"]
+    assert result.values["T1.B"] == approx(90)
+    assert result.exact["T1.c"] == "5·√3"
+
+
+def test_ssa_no_triangle():
+    too_short = triangle_from_ssa(Workspace(), 3, 10, 40)
+    obtuse = triangle_from_ssa(Workspace(), 5, 6, 150)
+
+    assert not too_short.ok
+    assert "6.43" in too_short.error
+    assert too_short.values["solution_count"] == 0
+    assert not obtuse.ok
+    assert "not acute" in obtuse.error
+
+
+def test_ssa_invalid_input():
+    assert not triangle_from_ssa(Workspace(), -1, 10, 40).ok
+    assert not triangle_from_ssa(Workspace(), 7, 10, 190).ok
