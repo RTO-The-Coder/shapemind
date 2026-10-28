@@ -7,7 +7,7 @@ from shapemind.tools.workspace import Workspace
 
 
 def exact_text(expr) -> str | None:
-    """Readable exact form like "√(39)", or None if longer than 12 characters."""
+    """Readable exact form like "√39" or "35·√3/4", or None if longer than 12 characters."""
     text = str(expr).replace("sqrt", "√").replace("*", "·")
     text = re.sub(
         r"√\((\d+)\)", r"√\1", text

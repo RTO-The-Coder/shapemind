@@ -38,7 +38,7 @@ def test_relay_chain():
     assert agent_run.steps[1].result.ids == ["K1"]
 
 
-def test_unknown_tool_and_bad_arguments_do_not_creash():
+def test_unknown_tool_and_bad_arguments_do_not_crash():
     fake = scripted(call("square_root", x=4), call("triangle_from_sas", a="big", b=6.5))
     with agent.override(model=fake):
         agent_run = run("bad calls")

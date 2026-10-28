@@ -31,6 +31,7 @@ def test_short_exact_forms_are_returned():
     circle = circumcircle(ws, "T1")
 
     assert triangle.exact["c"] == "√39"
+    assert triangle.exact["area"] == "35·√3/4"
     assert circle.exact["R"] == "√13"
 
 
@@ -78,5 +79,5 @@ def test_circumcircle_of_sss_triangle():
     triangle_from_sss(ws, 3, 4, 5)
     result = circumcircle(ws, "T1")
 
-    assert result.from_orm
+    assert result.ok
     assert result.values["R"] == approx(2.5)

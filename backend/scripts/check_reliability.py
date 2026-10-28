@@ -23,24 +23,28 @@ def check(agent_run: AgentRun, tools: list[str], values: dict[str, float]) -> bo
 SAS = "triangle_from_sas"
 SSS = "triangle_from_sss"
 CIRCLE = "circumcircle"
-RELAY = {"c": 6.5588, "R": 3.4482}
+SCENARIO_1 = {  # spec §16.1
+    "c": 6.2450,
+    "A": 43.8979,
+    "B": 76.1021,
+    "C": 60,
+    "area": 15.1554,
+    "R": 3.6056,
+    "center_x": 3.5,
+    "center_y": 0.8660,
+}
 
 # (question, tools the agent must call in order, values the results must hold)
 CASES = [
     (
-        "Triangle with sides 4.2 and 6.5 and 72 degrees between them. Find the third side and the circumcircle.",
+        "Triangle with sides 5 and 7 and a 60° angle between them. Find the missing side, the angles, the area, and draw its circumcircle.",
         [SAS, CIRCLE],
-        RELAY,
+        SCENARIO_1,
     ),
     (
-        "Two sides of a triangle are 4.2 and 6.5, the angle between them is 72°. How long is the third side, and what is the radius of the circumcircle?",
+        "Two sides of a triangle are 5 and 7, with an angle of 60 degrees between them. How long is the third side, what are the angles and the area, and where is the circumcircle and how big is it?",
         [SAS, CIRCLE],
-        RELAY,
-    ),
-    (
-        "Two hikers leave camp at the same time. One walks 4.2 km, the other 6.5 km, and the angle between their paths is 72°. How far apart are they? A relay station must be equally far from the camp and both hikers. Where is it, and what range does it need?",
-        [SAS, CIRCLE],
-        RELAY,
+        SCENARIO_1,
     ),
     (
         "Sides 9 and 11 with 40 degrees between them. How long is the third side?",
