@@ -1,0 +1,17 @@
+{
+    "topbar": {
+        "subtitle": "KI-Agent · SymPy · NumPy · Shapely · JSXGraph",
+        "examples": {
+            "triangle": "Dreieck",
+            "trig": "Trig-Graphen",
+            "word": "Textaufgabe",
+            "overlap": "Überlappung",
+            "ambiguous": "Zwei Lösungen"
+        }
+    },
+    "chat": {
+        "plan": "Agenten-Plan · Tool-Aufrufe",
+        "placeholder": "Bitte ShapeMind, etwas zu zeichnen oder zu lösen…",
+        "send": "Senden"
+    }
+}

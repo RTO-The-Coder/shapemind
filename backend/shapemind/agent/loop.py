@@ -124,7 +124,7 @@ def steps_from(messages: list[ModelMessage]) -> list[Step]:
     return steps
 
 
-def run(question: str) -> AgentRun:
+async def run(question: str) -> AgentRun:
     started = time.perf_counter()
     agent_run = AgentRun(
         question=question, model=MODEL, answer="Stopped: too many steps."
@@ -132,7 +132,7 @@ def run(question: str) -> AgentRun:
 
     with capture_run_messages() as messages:  # kept even when the run is cut off
         try:
-            result = agent.run_sync(
+            result = await agent.run(
                 question,
                 deps=Workspace(),  # fresh workspace for every question
                 model_settings={"temperature": 0},

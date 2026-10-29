@@ -2,10 +2,10 @@
 name = "shapemind"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["sympy==1.14.0", "pydantic==2.14.1", "pydantic-ai-slim[openai]==2.57.0"]
+dependencies = ["sympy==1.14.0", "pydantic==2.14.1", "pydantic-ai-slim[openai]==2.57.0", "numpy==2.5.4", "fastapi==0.162.0", "uvicorn==0.54.0"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1"]
+dev = ["pytest==9.1.1", "httpx==0.28.1"]
 
 [tool.setuptools.packages.find]
 include = ["shapemind*"]

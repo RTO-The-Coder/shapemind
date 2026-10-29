@@ -1,3 +1,5 @@
+import asyncio
+
 from shapemind.agent.loop import run
 from shapemind.agent.models import AgentRun
 
@@ -135,7 +137,7 @@ for question, tools, values, phrases in CASES:
     print("\n" + "=" * 80)
     print("QUESTION:", question)
     for i in range(RUNS):
-        agent_run = run(question=question)
+        agent_run = asyncio.run(run(question=question))
         ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
         total += 1
         passed += ok
