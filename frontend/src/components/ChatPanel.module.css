@@ -2,24 +2,170 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 18px;
     height: 100vh;
-    box-sizing: border-box;
+    padding: 18px;
+    background: var(--panel);
 }
 
-.json {
+.log {
     flex: 1;
-    overflow: auto;
+    min-height: 0;
+    /* lets the chat scroll instead of growing the page */
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.exchange {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.question {
+    margin: 0 0 0 40px;
+    /* bubble pushed to the right, as in the screenshot */
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--topbar);
+    color: #fff;
+    line-height: 1.5;
+}
+
+.plan {
+    margin: 4px 0 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+
+.steps {
     margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.step {
+    counter-increment: step;
+    position: relative;
+    margin-left: 34px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--mono);
     font-size: 12px;
+}
+
+.step::before {
+    /* the number circle left of each card */
+    content: counter(step);
+    position: absolute;
+    left: -34px;
+    top: 6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    color: var(--mute);
+    font-family: var(--font);
+    font-size: 11px;
+}
+
+.step code {
+    font-family: inherit;
     white-space: pre-wrap;
+}
+
+.result {
+    color: var(--mute);
+}
+
+.answer {
+    margin: 0;
+    padding: 14px 18px;
+    border: 1px solid var(--answer-border);
+    border-radius: 12px;
+    background: var(--answer-bg);
+    line-height: 1.6;
+}
+
+.thinking {
+    margin: 0;
+    color: var(--mute);
+    font-style: italic;
+}
+
+.error {
+    margin: 0;
+    color: #b91c1c;
+}
+
+.call {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--sympy);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.answer p {
+    margin: 0;
+}
+
+.answer p + p {
+    margin-top: 6px;
+}
+
+.answer strong {
+    color: var(--answer-strong);
 }
 
 .input {
     display: flex;
     gap: 8px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
 }
 
-.input textarea {
+.input input {
     flex: 1;
+    border: none;
+    outline: none;
+    font: inherit;
+}
+
+.input button {
+    padding: 4px 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--topbar);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.input button:disabled {
+    opacity: 0.5;
+    cursor: default;
 }

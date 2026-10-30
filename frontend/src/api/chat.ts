@@ -1,11 +1,45 @@
 const API_URL = "http://localhost:8000/api/chat";
 
+export type ToolResult = {
+  ok: boolean;
+  summary: string;
+  values: Record<string, number>;
+  exact: Record<string, string>;
+  ids: string[];
+  warnings: string[];
+  error: string | null;
+};
+
+export type Step = {
+  n: number;
+  tool: string;
+  arguments: string; // JSON text exactly as the LLM sent it
+  result: ToolResult;
+};
+
+export type AgentRun = {
+  question: string;
+  model: string;
+  steps: Step[];
+  answer: string;
+  status: "answered" | "stopped" | "error";
+  duration_ms: number;
+};
+
+export type ChatResponse = {
+  conversation_id: string;
+  run: AgentRun;
+};
+
 /** POST the question to the backend; returns the AgentRun JSON as it came. */
-export async function postChat(question: string): Promise<unknown> {
-    const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
-    });
-    return response.json();
+export async function postChat(
+  question: string,
+  conversationId: string | null,
+): Promise<ChatResponse> {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, conversation_id: conversationId }),
+  });
+  return response.json();
 }

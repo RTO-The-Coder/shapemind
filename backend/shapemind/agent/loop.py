@@ -18,6 +18,7 @@ from pydantic_ai.usage import UsageLimits
 
 from shapemind.agent.models import AgentRun, Step
 from shapemind.agent.prompts import SYSTEM_PROMPT
+from shapemind.agent.conversation import Conversation
 from shapemind.tools import geometry
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
@@ -124,7 +125,11 @@ def steps_from(messages: list[ModelMessage]) -> list[Step]:
     return steps
 
 
-async def run(question: str) -> AgentRun:
+async def run(question: str, conversation: Conversation | None = None) -> AgentRun:
+    if conversation is None:
+        conversation = Conversation()
+    earlier = len(conversation.messages)
+
     started = time.perf_counter()
     agent_run = AgentRun(
         question=question, model=MODEL, answer="Stopped: too many steps."
@@ -134,18 +139,20 @@ async def run(question: str) -> AgentRun:
         try:
             result = await agent.run(
                 question,
-                deps=Workspace(),  # fresh workspace for every question
+                message_history=conversation.messages,  # new: earlier questions + answers
+                deps=conversation.workspace,  # fresh workspace for every question
                 model_settings={"temperature": 0},
                 usage_limits=UsageLimits(request_limit=MAX_TURNS),
             )
             agent_run.status = "answered"
             agent_run.answer = result.output
+            conversation.messages = result.all_messages()
         except (UsageLimitExceeded, UnexpectedModelBehavior):
             pass  # a limit was hit: status stays "stopped"
         except ModelAPIError as e:
             agent_run.status = "error"
             agent_run.answer = f"Could not get a reply from the model: {e}"
 
-    agent_run.steps = steps_from(messages=messages)
+    agent_run.steps = steps_from(messages=messages[earlier:])
     agent_run.duration_ms = round((time.perf_counter() - started) * 1000)
     return agent_run

@@ -1,0 +1,16 @@
+.page {
+    display: grid;
+    grid-template-columns: var(--panel-w) 1fr;
+    /* chat on the left, JSON on the right */
+    height: 100vh;
+}
+
+.json {
+    margin: 0;
+    padding: 18px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+}

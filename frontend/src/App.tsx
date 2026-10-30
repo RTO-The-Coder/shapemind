@@ -1,23 +1,35 @@
 import { useState } from "react";
-import { postChat } from "./api/chat";
+import { postChat, type AgentRun } from "./api/chat";
 import { ChatPanel } from "./components/ChatPanel";
+import styles from "./App.module.css";
 
 export default function App() {
-    const [json, setJson] = useState("");
-    const [sending, setSending] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [runs, setRuns] = useState<AgentRun[]>([]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-    async function send(question: string) {
-        setSending(true);
-        setJson("Thinking…");
-        try {
-            const data = await postChat(question);
-            setJson(JSON.stringify(data, null, 2)); // pretty-printed, otherwise as it came
-        } catch (error) {
-            setJson(`Could not reach the API: ${error}`);
-        } finally {
-            setSending(false);
-        }
+  async function send(question: string) {
+    setSending(true);
+    setError("");
+    try {
+      const data = await postChat(question, conversationId);
+      setConversationId(data.conversation_id);
+      setRuns((previous) => [...previous, data.run]);
+    } catch (error) {
+      setError(`Could not reach the API: ${error}`);
+    } finally {
+      setSending(false);
     }
+  }
 
-    return <ChatPanel json={json} sending={sending} onSend={send} />;
+  const latest = runs.at(-1);
+  return (
+    <div className={styles.page}>
+      <ChatPanel runs={runs} sending={sending} error={error} onSend={send} />
+      <pre className={styles.json}>
+        {latest ? JSON.stringify(latest, null, 2) : ""}
+      </pre>
+    </div>
+  );
 }

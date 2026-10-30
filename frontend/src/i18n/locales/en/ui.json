@@ -12,6 +12,7 @@
     "chat": {
         "plan": "Agent plan · tool calls",
         "placeholder": "Ask ShapeMind to draw or solve something…",
-        "send": "Send"
+        "send": "Send",
+        "thinking": "Thinking…"
     }
 }
