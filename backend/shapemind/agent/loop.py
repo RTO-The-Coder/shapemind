@@ -8,6 +8,7 @@ from pydantic_ai.exceptions import (
 )
 from pydantic_ai.messages import (
     ModelMessage,
+    ModelResponse,
     RetryPromptPart,
     ToolCallPart,
     ToolReturnPart,
@@ -16,9 +17,10 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import UsageLimits
 
+from shapemind.agent.context import build_context
+from shapemind.agent.conversation import Conversation
 from shapemind.agent.models import AgentRun, Step
 from shapemind.agent.prompts import SYSTEM_PROMPT
-from shapemind.agent.conversation import Conversation
 from shapemind.tools import geometry
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
@@ -128,9 +130,11 @@ def steps_from(messages: list[ModelMessage]) -> list[Step]:
 async def run(question: str, conversation: Conversation | None = None) -> AgentRun:
     if conversation is None:
         conversation = Conversation()
-    earlier = len(conversation.messages)
 
     started = time.perf_counter()
+    history = build_context(conversation=conversation)  # what Qwen sees; the stored chat stays complete
+    earlier = len(history)
+
     agent_run = AgentRun(
         question=question, model=MODEL, answer="Stopped: too many steps."
     )
@@ -139,14 +143,14 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
         try:
             result = await agent.run(
                 question,
-                message_history=conversation.messages,  # new: earlier questions + answers
-                deps=conversation.workspace,  # fresh workspace for every question
+                message_history=history,  # whole chat up to follow-up 6, then the window
+                deps=conversation.workspace,
                 model_settings={"temperature": 0},
                 usage_limits=UsageLimits(request_limit=MAX_TURNS),
             )
             agent_run.status = "answered"
             agent_run.answer = result.output
-            conversation.messages = result.all_messages()
+            conversation.messages = [*conversation.messages, *result.new_messages()]
         except (UsageLimitExceeded, UnexpectedModelBehavior):
             pass  # a limit was hit: status stays "stopped"
         except ModelAPIError as e:
@@ -155,4 +159,8 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
 
     agent_run.steps = steps_from(messages=messages[earlier:])
     agent_run.duration_ms = round((time.perf_counter() - started) * 1000)
+    responses = [m for m in messages[earlier:] if isinstance(m, ModelResponse)]
+    inputs = [r.usage.input_tokens for r in responses]
+    agent_run.tokens_in = sum(inputs)
+    agent_run.max_tokens_in = max(inputs, default=0)
     return agent_run

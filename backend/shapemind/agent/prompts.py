@@ -11,4 +11,7 @@ Rules:
 7. If two sides and an angle that is NOT between them are given, use triangle_from_ssa.
 8. If the data allows more than one solution, present ALL solutions, each with its id (T1, T2).
 9. If a tool says the data is impossible, say so clearly and explain why, using the tool's error
-   message. Do not change the user's numbers."""
+   message. Do not change the user's numbers.
+10. A change ("make …", "change …") applies to the most recent triangle unless the user names another
+    one. Build the changed triangle new and redo everything that was done for the original
+    (for example its circumcircle)."""

@@ -32,8 +32,8 @@ async def test_chat_returns_agent_run_json():
         "triangle_from_sas",
         "circumcircle",
     ]
-    assert round(body["steps"][0]["result"]["values"]["c"], 2) == 6.24
-    assert round(body["steps"][1]["result"]["values"]["R"], 2) == 3.61
+    assert round(body["steps"][0]["result"]["values"]["T1.c"], 2) == 6.24
+    assert round(body["steps"][1]["result"]["values"]["K1.R"], 2) == 3.61
 
 
 async def test_missing_question_is_rejected():
@@ -61,7 +61,7 @@ async def test_follow_up_continues_the_conversation():
     assert follow_up["conversation_id"] == first["conversation_id"]
     steps = follow_up["run"]["steps"]
     assert [step["result"]["ids"] for step in steps] == [["T2"]]  # only its own step
-    assert round(steps[0]["result"]["values"]["c"], 2) == 8.60  # √74
+    assert round(steps[0]["result"]["values"]["T2.c"], 2) == 8.60  # √74
 
 
 async def test_unknown_conversation_starts_a_new_one():

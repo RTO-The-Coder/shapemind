@@ -23,3 +23,5 @@ class AgentRun(BaseModel):
     answer: str = ""
     status: Literal["answered", "stopped", "error"] = "stopped"
     duration_ms: int = 0
+    max_tokens_in: int = 0  # biggest single LLM call: what must fit in Qwen's context
+    tokens_in: int = 0  # all LLM calls of this question together

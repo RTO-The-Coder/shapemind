@@ -14,10 +14,10 @@ def test_relay_triangle():
 
     assert result.ok
     assert result.ids == ["T1"]
-    assert result.values["c"] == approx(6.5588, abs=1e-4)
-    assert result.values["A"] == approx(37.5187, abs=1e-4)
-    assert result.values["B"] == approx(70.4813, abs=1e-4)
-    assert result.values["area"] == approx(12.9819, abs=1e-4)
+    assert result.values["T1.c"] == approx(6.5588, abs=1e-4)
+    assert result.values["T1.A"] == approx(37.5187, abs=1e-4)
+    assert result.values["T1.B"] == approx(70.4813, abs=1e-4)
+    assert result.values["T1.area"] == approx(12.9819, abs=1e-4)
 
 
 def test_relay_circumcircle():
@@ -27,7 +27,7 @@ def test_relay_circumcircle():
 
     assert result.ok
     assert result.ids == ["K1"]
-    assert result.values["R"] == approx(3.4482, abs=1e-4)
+    assert result.values["K1.R"] == approx(3.4482, abs=1e-4)
 
 
 def test_short_exact_forms_are_returned():
@@ -35,9 +35,9 @@ def test_short_exact_forms_are_returned():
     triangle = triangle_from_sas(ws, 5, 60, 7)
     circle = circumcircle(ws, "T1")
 
-    assert triangle.exact["c"] == "√39"
-    assert triangle.exact["area"] == "35·√3/4"
-    assert circle.exact["R"] == "√13"
+    assert triangle.exact["T1.c"] == "√39"
+    assert triangle.exact["T1.area"] == "35·√3/4"
+    assert circle.exact["K1.R"] == "√13"
 
 
 def test_invalid_triangle_input():
@@ -57,8 +57,8 @@ def test_sss_right_triangle():
 
     assert result.ok
     assert result.ids == ["T1"]
-    assert result.values["area"] == approx(6)
-    assert result.values["C"] == approx(90)
+    assert result.values["T1.area"] == approx(6)
+    assert result.values["T1.C"] == approx(90)
 
 
 @mark.parametrize(
@@ -66,7 +66,7 @@ def test_sss_right_triangle():
     [(20, 21, 29, 210), (33, 56, 65, 924), (2.8, 4.5, 5.3, 6.3)],
 )
 def test_sss_area(a, b, c, area):
-    assert triangle_from_sss(Workspace(), a, b, c).values["area"] == approx(area)
+    assert triangle_from_sss(Workspace(), a, b, c).values["T1.area"] == approx(area)
 
 
 def test_sss_impossible_and_flat_triangles():
@@ -85,7 +85,7 @@ def test_circumcircle_of_sss_triangle():
     result = circumcircle(ws, "T1")
 
     assert result.ok
-    assert result.values["R"] == approx(2.5)
+    assert result.values["K1.R"] == approx(2.5)
 
 
 SCENARIO_5 = {  # spec §16.5: a = 7, b = 10, A = 40°

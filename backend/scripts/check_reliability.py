@@ -10,7 +10,7 @@ def check(
     agent_run: AgentRun, tools: list[str], values: dict[str, float], phrases: list[str]
 ) -> bool:
     """True if the agent called exactly these tools, the results hold these values
-    and the answer contains these phrases (upper/lower case ignored)."""
+    (by name, any id) and the answer contains these phrases (upper/lower case ignored)."""
     called = [step.tool for step in agent_run.steps]
     if called != tools:
         return False
@@ -19,14 +19,17 @@ def check(
     if not all(phrase.lower() in answer for phrase in phrases):
         return False
 
-    found = {}
+    found = []
     for step in agent_run.steps:
-        found.update(step.result.values)  # collect all values from all tool results
+        for key, value in step.result.values.items():
+            found.append((key.split(".")[-1], value))
 
-    return all(
-        abs(found.get(name, float("nan")) - expected) < 0.01
-        for name, expected in values.items()
-    )
+    for key, expected in values.items():
+        name = key.split(".")[-1]
+        if not any(n == name and abs(v - expected) < 0.01 for n, v in found):
+            return False
+
+    return True
 
 
 SAS = "triangle_from_sas"
@@ -34,14 +37,14 @@ SSS = "triangle_from_sss"
 SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
 SCENARIO_1 = {  # spec §16.1
-    "c": 6.2450,
-    "A": 43.8979,
-    "B": 76.1021,
-    "C": 60,
-    "area": 15.1554,
-    "R": 3.6056,
-    "center_x": 3.5,
-    "center_y": 0.8660,
+    "T1.c": 6.2450,
+    "T1.A": 43.8979,
+    "T1.B": 76.1021,
+    "T1.C": 60,
+    "T1.area": 15.1554,
+    "K1.R": 3.6056,
+    "K1.center_x": 3.5,
+    "K1.center_y": 0.8660,
 }
 SCENARIO_5 = {  # spec §16.5
     "T1.B": 66.6742,
@@ -71,37 +74,37 @@ CASES = [
     (
         "Sides 9 and 11 with 40 degrees between them. How long is the third side?",
         [SAS],
-        {"c": 7.0939},
+        {"T1.c": 7.0939},
         [],
     ),
     (
         "Triangle with sides 3, 4 and 6. What is its area?",
         [SSS],
-        {"area": 5.3327},
+        {"T1.area": 5.3327},
         [],
     ),
     (
         "Triangle with sides 20, 21 and 30. What is its area?",
         [SSS],
-        {"area": 209.4814},
+        {"T1.area": 209.4814},
         [],
     ),
     (
         "Triangle with sides 20, 21 and 29. What is its area?",
         [SSS],
-        {"area": 210},
+        {"T1.area": 210},
         [],
     ),
     (
         "The sides of a triangle are 65, 33 and 56. Find the area.",
         [SSS],
-        {"area": 924},
+        {"T1.area": 924},
         [],
     ),
     (
         "A triangle has sides 2.8, 4.5 and 5.3. How big is its area?",
         [SSS],
-        {"area": 6.3},
+        {"T1.area": 6.3},
         [],
     ),
     (
@@ -130,25 +133,26 @@ CASES = [
     ),
 ]
 
-passed = 0
-total = 0
+if __name__ == "__main__":
+    passed = 0
+    total = 0
 
-for question, tools, values, phrases in CASES:
+    for question, tools, values, phrases in CASES:
+        print("\n" + "=" * 80)
+        print("QUESTION:", question)
+        for i in range(RUNS):
+            agent_run = asyncio.run(run(question=question))
+            ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
+            total += 1
+            passed += ok
+
+            called = [step.tool for step in agent_run.steps]
+            verdict = "PASS" if ok else "FAIL"
+            print(
+                f"\n--- run {i + 1}: {verdict}  ({agent_run.duration_ms / 1000:.0f} s, status {agent_run.status})"
+            )
+            print("TOOLS: ", called or "none")
+            print("ANSWER:", agent_run.answer)
+
     print("\n" + "=" * 80)
-    print("QUESTION:", question)
-    for i in range(RUNS):
-        agent_run = asyncio.run(run(question=question))
-        ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
-        total += 1
-        passed += ok
-
-        called = [step.tool for step in agent_run.steps]
-        verdict = "PASS" if ok else "FAIL"
-        print(
-            f"\n--- run {i + 1}: {verdict}  ({agent_run.duration_ms / 1000:.0f} s, status {agent_run.status})"
-        )
-        print("TOOLS: ", called or "none")
-        print("ANSWER:", agent_run.answer)
-
-print("\n" + "=" * 80)
-print(f"Checks passed: {passed} / {total}")
+    print(f"Checks passed: {passed} / {total}")

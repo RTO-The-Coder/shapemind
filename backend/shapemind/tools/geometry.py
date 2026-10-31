@@ -38,7 +38,7 @@ def triangle_from_sas(
     c = A.distance(B)
     tid = ws.add("T", triangle)
 
-    values = {
+    triangle_values = {
         "a": float(a),
         "b": float(b),
         "c": float(c),
@@ -47,16 +47,17 @@ def triangle_from_sas(
         "C": float(angle_c_deg),
         "area": float(triangle.area),
     }
+    values = {f"{tid}.{name}": v for name, v in triangle_values.items()}
 
     exact = {}
     for name, expr in {"c": c, "area": triangle.area}.items():
         text = exact_text(expr=expr)
         if text:
-            exact[name] = text
+            exact[f"{tid}.{name}"] = text
 
     return ToolResult(
         ok=True,
-        summary=f"Triangle {tid} created · c ≈ {values['c']:.2f}",
+        summary=f"Triangle {tid} created · c ≈ {triangle_values['c']:.2f}",
         values=values,
         exact=exact,
         ids=[tid],
@@ -84,7 +85,7 @@ def triangle_from_sss(ws: Workspace, a: float, b: float, c: float) -> ToolResult
     B, C, A = triangle.vertices  # SymPy's order; keeps side a opposite A
     tid = ws.add("T", triangle)
 
-    values = {
+    triangle_values = {
         "a": float(a),
         "b": float(b),
         "c": float(c),
@@ -93,15 +94,16 @@ def triangle_from_sss(ws: Workspace, a: float, b: float, c: float) -> ToolResult
         "C": float(deg(triangle.angles[C])),
         "area": float(triangle.area),
     }
+    values = {f"{tid}.{name}": v for name, v in triangle_values.items()}
 
     exact = {}
     text = exact_text(triangle.area)
     if text:
-        exact["area"] = text
+        exact[f"{tid}.area"] = text
 
     return ToolResult(
         ok=True,
-        summary=f"Triangle {tid} created · area ≈ {values['area']:.2f}",
+        summary=f"Triangle {tid} created · area ≈ {triangle_values['area']:.2f}",
         values=values,
         exact=exact,
         ids=[tid],
@@ -215,20 +217,21 @@ def circumcircle(ws: Workspace, triangle_id: str) -> ToolResult:
     circle = triangle.circumcircle
     cid = ws.add("K", circle)
 
-    values = {
+    circle_values = {
         "R": float(circle.radius),
         "center_x": float(circle.center.x),
         "center_y": float(circle.center.y),
     }
+    values = {f"{cid}.{name}": v for name, v in circle_values.items()}
 
     exact = {}
     text = exact_text(circle.radius)
     if text:
-        exact["R"] = text
+        exact[f"{cid}.R"] = text
 
     return ToolResult(
         ok=True,
-        summary=f"Circumcircle {cid} of {triangle_id} · R ≈ {values['R']:.2f}",
+        summary=f"Circumcircle {cid} of {triangle_id} · R ≈ {circle_values['R']:.2f}",
         values=values,
         exact=exact,
         ids=[cid],
