@@ -5,6 +5,8 @@ from sympy import Point, Rational, Triangle, asin, cos, deg, pi, sin
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
 
+LIBRARY = "sympy"  # the tool cards show this tag
+
 
 def exact_text(expr) -> str | None:
     """Readable exact form like "√39" or "35·√3/4", or None if longer than 12 characters."""

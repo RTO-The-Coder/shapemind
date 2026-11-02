@@ -19,7 +19,7 @@ from pydantic_ai.usage import UsageLimits
 
 from shapemind.agent.context import build_context
 from shapemind.agent.conversation import Conversation
-from shapemind.agent.models import AgentRun, Step
+from shapemind.agent.models import AgentRun, Step, REJECTED
 from shapemind.agent.prompts import SYSTEM_PROMPT
 from shapemind.tools import geometry
 from shapemind.tools.result import ToolResult
@@ -110,7 +110,7 @@ def steps_from(messages: list[ModelMessage]) -> list[Step]:
             elif isinstance(part, RetryPromptPart) and part.tool_call_id in calls:
                 # Pydantic AI refused the call (unknown tool, bad arguments)
                 result = ToolResult(
-                    ok=False, summary="Tool call rejected", error=part.model_response()
+                    ok=False, summary=REJECTED, error=part.model_response()
                 )
             else:
                 continue  # thinking, text, prompts: not a step
@@ -132,7 +132,9 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
         conversation = Conversation()
 
     started = time.perf_counter()
-    history = build_context(conversation=conversation)  # what Qwen sees; the stored chat stays complete
+    history = build_context(
+        conversation=conversation
+    )  # what Qwen sees; the stored chat stays complete
     earlier = len(history)
 
     agent_run = AgentRun(

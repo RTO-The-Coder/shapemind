@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 
 from pydantic_ai.messages import ModelMessage
 
+from shapemind.agent.models import AgentRun
+from shapemind.present.types import Turn
 from shapemind.tools.workspace import Workspace
 
 
@@ -11,3 +13,5 @@ class Conversation:
 
     workspace: Workspace = field(default_factory=Workspace)
     messages: list[ModelMessage] = field(default_factory=list)
+    runs: list[AgentRun] = field(default_factory=list)
+    turns: list[Turn] = field(default_factory=list)

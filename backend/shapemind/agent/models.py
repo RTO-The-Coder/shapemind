@@ -4,6 +4,8 @@ from pydantic import BaseModel
 
 from shapemind.tools.result import ToolResult
 
+REJECTED = "Tool call rejected"  # summary of a call Pydantic AI refused
+
 
 class Step(BaseModel):
     """One tool call the agent made."""

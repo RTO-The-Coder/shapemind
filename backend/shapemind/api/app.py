@@ -7,6 +7,8 @@ from pydantic import BaseModel
 from shapemind.agent.conversation import Conversation
 from shapemind.agent.loop import run
 from shapemind.agent.models import AgentRun
+from shapemind.present.turn import build_turn
+from shapemind.present.types import Turn
 
 app = FastAPI(title="ShapeMind")
 app.add_middleware(
@@ -27,6 +29,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     conversation_id: str
     run: AgentRun
+    turn: Turn
 
 
 @app.post("/api/chat")
@@ -39,5 +42,9 @@ async def chat(request: ChatRequest) -> ChatResponse:
         conversation_id = request.conversation_id
 
     conversation = conversations[conversation_id]
+    earlier = [step for past in conversation.runs for step in past.steps]
     agent_run = await run(question=request.question, conversation=conversation)
-    return ChatResponse(conversation_id=conversation_id, run=agent_run)
+    turn = build_turn(agent_run, conversation.workspace, earlier=earlier)
+    conversation.runs.append(agent_run)
+    conversation.turns.append(turn)
+    return ChatResponse(conversation_id=conversation_id, run=agent_run, turn=turn)

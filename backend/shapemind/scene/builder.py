@@ -1,0 +1,202 @@
+import math
+import json
+
+from sympy import Triangle, Circle
+
+from shapemind.agent.models import Step
+from shapemind.present.cards import number
+from shapemind.scene.types import (
+    AngleShape,
+    Coord,
+    PointShape,
+    PolygonShape,
+    Shape,
+    TextShape,
+    CircleShape,
+    SegmentShape,
+    Viewport,
+    Scene,
+)
+from shapemind.tools.workspace import Workspace
+
+ANGLE_ROLES = {"A": "secondary", "B": "highlight", "C": "primary"}  # as in scenario1.ts
+SIDES = {
+    "a": ("B", "C"),
+    "b": ("C", "A"),
+    "c": ("A", "B"),
+}  # each side joins the other two corners
+
+MARGIN = 0.15  # free space around the drawing, as a share of its size
+
+
+def corners(triangle: Triangle, sides: dict[str, float]) -> dict[str, Coord]:
+    """Name SymPy's 3 points: the corner opposite side a is A, opposite b is B, opposite c is C.
+    sides is e.g. {"a": 5, "b": 7, "c": 6.24}, taken from the tool's ToolResult."""
+    points = [(float(p.x), float(p.y)) for p in triangle.vertices]
+
+    def opposite(point: Coord) -> float:
+        """Length of the side between the other two points."""
+        p, q = [other for other in points if other != point]
+        return math.dist(p, q)
+
+    named: dict[str, Coord] = {}
+    left = list(points)  # each point gets one name
+    for name in ("A", "B", "C"):
+        point = min(left, key=lambda p: abs(opposite(p) - sides[name.lower()]))
+        named[name] = point
+        left.remove(point)
+    return named
+
+
+def push_out(point: Coord, centre: Coord, distance: float) -> Coord:
+    """point moved further away from centre, so a label sits outside the triangle."""
+    dx, dy = point[0] - centre[0], point[1] - centre[1]
+    length = math.hypot(dx, dy)
+    return (point[0] + dx / length * distance, point[1] + dy / length * distance)
+
+
+def triangle_shapes(
+    tid: str, named: dict[str, Coord], values: dict[str, float], step: int
+) -> list[Shape]:
+    """Corners, the triangle, side labels and angle marks. values is e.g. {"a": 5, "A": 43.9, …}."""
+    ids = {
+        name: f"{tid}.{name}" for name in named
+    }  # "T1.A": unique even with two triangles
+    shapes: list[Shape] = [
+        PointShape(id=ids[name], x=x, y=y, label=name, step=step)
+        for name, (x, y) in named.items()
+    ]
+    shapes.append(
+        PolygonShape(id=tid, vertices=[ids["A"], ids["B"], ids["C"]], step=step)
+    )
+
+    centre = (
+        sum(x for x, _ in named.values()) / 3,
+        sum(y for _, y in named.values()) / 3,
+    )
+    gap = 0.07 * max(
+        values[side] for side in SIDES
+    )  # label distance grows with the triangle
+    for side, (p, q) in SIDES.items():
+        middle = ((named[p][0] + named[q][0]) / 2, (named[p][1] + named[q][1]) / 2)
+        x, y = push_out(middle, centre, gap)
+        text = f"{side} = {number(values[side], '')}"
+        shapes.append(TextShape(id=f"{tid}.L{side}", x=x, y=y, text=text, step=step))
+
+    (ax, ay), (bx, by), (cx, cy) = named["A"], named["B"], named["C"]
+    anticlockwise = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0
+    for name, (p, q) in {"A": ("B", "C"), "B": ("C", "A"), "C": ("A", "B")}.items():
+        arms = (
+            (ids[p], ids[q]) if anticlockwise else (ids[q], ids[p])
+        )  # inner angle, not the outer
+        shapes.append(
+            AngleShape(
+                id=f"{tid}.angle{name}",
+                points=(arms[0], ids[name], arms[1]),
+                label=number(values[name], "°"),
+                role=ANGLE_ROLES[name],
+                step=step,
+            )
+        )
+    return shapes
+
+
+def circle_shapes(
+    cid: str, center: Coord, radius: float, corner_id: str, corner: Coord, step: int
+) -> list[Shape]:
+    """Centre O, the dashed circle, a dashed radius to one corner, and its R label."""
+    o = f"{cid}.O"
+    (ox, oy), (px, py) = center, corner
+    gap = 0.07 * radius  # label sits a little beside the radius line
+    label_at = (
+        (ox + px) / 2 - (py - oy) / radius * gap,
+        (oy + py) / 2 + (px - ox) / radius * gap,
+    )
+    return [
+        PointShape(
+            id=o, x=ox, y=oy, label="O", role="secondary", step=step
+        ),  # first: others refer to it
+        CircleShape(
+            id=cid, center=o, radius=radius, role="secondary", dashed=True, step=step
+        ),
+        SegmentShape(
+            id=f"{cid}.R",
+            from_=o,
+            to=corner_id,
+            role="secondary",
+            dashed=True,
+            step=step,
+        ),
+        TextShape(
+            id=f"{cid}.LR",
+            x=label_at[0],
+            y=label_at[1],
+            text=f"R = {number(radius, '')}",
+            role="secondary",
+            step=step,
+        ),
+    ]
+
+
+def viewport(shapes: list[Shape]) -> Viewport:
+    """The visible area: every point, label and full circle, plus a margin."""
+    points = {
+        s.id: (s.x, s.y) for s in shapes if isinstance(s, (PointShape, TextShape))
+    }
+    xs, ys = [x for x, _ in points.values()], [y for _, y in points.values()]
+    for s in shapes:
+        if isinstance(s, CircleShape):
+            cx, cy = points[s.center] if isinstance(s.center, str) else s.center
+            xs += [cx - s.radius, cx + s.radius]
+            ys += [cy - s.radius, cy + s.radius]
+    if not xs:  # nothing drawn (no tool succeeded)
+        return Viewport(bbox=(-5, 5, 5, -5))
+    margin = MARGIN * max(max(xs) - min(xs), max(ys) - min(ys))
+    return Viewport(
+        bbox=(min(xs) - margin, max(ys) + margin, max(xs) + margin, min(ys) - margin)
+    )
+
+
+def values_of(obj_id: str, result) -> dict[str, float]:
+    """One object's values without the id prefix: {"T1.c": 6.24} → {"c": 6.24}."""
+    return {
+        k.removeprefix(f"{obj_id}."): v
+        for k, v in result.values.items()
+        if k.startswith(f"{obj_id}.")
+    }
+
+
+def build_scene(steps: list[Step], workspace: Workspace, earlier: list[Step]) -> Scene:
+    """The drawing for one turn, from what its successful steps built. earlier: steps of past turns."""
+    shapes: list[Shape] = []
+    named: dict[str, dict[str, Coord]] = {}  # triangle id → its named corners
+
+    def draw_triangle(tid: str, result, step: int) -> None:
+        values = values_of(tid, result)
+        named[tid] = corners(workspace.get(tid), values)
+        shapes.extend(triangle_shapes(tid, named[tid], values, step))
+
+    for step in (s for s in steps if s.result.ok):
+        for obj_id in step.result.ids:
+            obj = workspace.get(obj_id)
+            if isinstance(obj, Triangle):
+                draw_triangle(obj_id, step.result, step.n)
+            elif isinstance(obj, Circle):
+                tid = json.loads(step.arguments)["triangle_id"]
+                if (
+                    tid not in named
+                ):  # its triangle is from an earlier turn: draw it again
+                    older = next(
+                        s
+                        for s in reversed(earlier)
+                        if s.result.ok and tid in s.result.ids
+                    )
+                    draw_triangle(tid, older.result, step.n)
+                values = values_of(obj_id, step.result)
+                center = (values["center_x"], values["center_y"])
+                shapes.extend(
+                    circle_shapes(
+                        obj_id, center, values["R"], f"{tid}.B", named[tid]["B"], step.n
+                    )
+                )
+    return Scene(viewport=viewport(shapes), objects=shapes)

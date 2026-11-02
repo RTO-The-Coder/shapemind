@@ -1,0 +1,59 @@
+import json
+
+from shapemind.agent.models import Step
+from shapemind.present.cards import cards
+from shapemind.tools import geometry
+from shapemind.tools.workspace import Workspace
+
+
+def steps_for_question_1() -> list[Step]:
+    ws = Workspace()
+    sas = geometry.triangle_from_sas(ws, a=5, angle_c_deg=60, b=7)
+    circle = geometry.circumcircle(ws, triangle_id="T1")
+    return [
+        Step(
+            n=1,
+            tool="triangle_from_sas",
+            arguments=json.dumps({"a": 5, "angle_c_deg": 60, "b": 7}),
+            result=sas,
+        ),
+        Step(
+            n=2,
+            tool="circumcircle",
+            arguments=json.dumps({"triangle_id": "T1"}),
+            result=circle,
+        ),
+    ]
+
+
+def test_question_1_gives_the_screenshot_cards():
+    result = [(card.label, card.value) for card in cards(steps_for_question_1())]
+    assert result == [
+        ("Side c", "6.24"),
+        ("Angles", "43.9° · 76.1° · 60°"),
+        ("Area", "15.16"),
+        ("Circumradius", "3.61"),
+    ]
+
+
+def test_failed_tool_gives_no_cards():
+    ws = Workspace()
+    failed = geometry.circumcircle(ws, triangle_id="T9")
+    step = Step(
+        n=1,
+        tool="circumcircle",
+        arguments=json.dumps({"triangle_id": "T9"}),
+        result=failed,
+    )
+    assert cards([step]) == []
+
+
+def test_sss_has_no_side_card():
+    result = geometry.triangle_from_sss(Workspace(), a=3, b=4, c=5)
+    step = Step(
+        n=1,
+        tool="triangle_from_sss",
+        arguments=json.dumps({"a": 3, "b": 4, "c": 5}),
+        result=result,
+    )
+    assert [card.label for card in cards([step])] == ["Angles", "Area"]
