@@ -1,3 +1,5 @@
+import type { Turn } from "../chat/types";
+
 const API_URL = "http://localhost:8000/api/chat";
 
 export type ToolResult = {
@@ -29,6 +31,7 @@ export type AgentRun = {
 export type ChatResponse = {
   conversation_id: string;
   run: AgentRun;
+  turn: Turn; // what the UI draws: tool cards, answer, cards, scene
 };
 
 /** POST the question to the backend; returns the AgentRun JSON as it came. */

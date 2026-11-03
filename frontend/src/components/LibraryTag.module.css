@@ -1,0 +1,31 @@
+.tag {
+    display: inline-block;
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-right: 6px;
+    vertical-align: 1px;
+}
+
+.sympy {
+    background: var(--sympy);
+}
+
+.numpy {
+    background: var(--numpy);
+}
+
+.shapely {
+    background: var(--shapely);
+}
+
+.scene {
+    background: var(--jsx);
+}
+
+.llm {
+    background: var(--llm);
+}

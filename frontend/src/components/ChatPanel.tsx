@@ -1,116 +1,134 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AgentRun, Step } from "../api/chat";
+import Markdown from "react-markdown";
+import type { Turn } from "../chat/types";
+import { ToolCallCard } from "./ToolCallCard";
 import styles from "./ChatPanel.module.css";
 
 type Props = {
-  runs: AgentRun[]; // the conversation so far, oldest first
-  sending: boolean;
-  error: string;
-  onSend: (question: string) => void;
+    turns: Turn[]; // the conversation so far, oldest first
+    selected: number; // the turn the stage shows
+    sending: boolean;
+    error: string;
+    onSend: (question: string) => void;
+    onSelect: (index: number) => void;
 };
 
-function callText(step: Step): string {
-  try {
-    const args = Object.entries(JSON.parse(step.arguments));
-    return `${step.tool}(${args.map(([name, value]) => `${name}=${value}`).join(", ")})`;
-  } catch {
-    return `${step.tool}(${step.arguments})`; // broken JSON from the LLM: show it as it came
-  }
-}
-
-/** Which library each tool uses: the badge on its card. */
-const LIBRARY: Record<string, string> = {
-  triangle_from_sas: "SymPy",
-  triangle_from_sss: "SymPy",
-  triangle_from_ssa: "SymPy",
-  circumcircle: "SymPy",
+type FormProps = {
+    disabled: boolean;
+    onSubmit: (question: string) => void;
 };
 
-/** Qwen's answer: one paragraph per line, **bold** shown as bold. */
-function AnswerText({ text }: { text: string }) {
-  return text
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line, i) => (
-      <p key={i}>
-        {line
-          .replace(/^- /, "• ")
-          .split(/\*\*(.+?)\*\*/)
-          .map((part, j) => (j % 2 ? <strong key={j}>{part}</strong> : part))}
-      </p>
-    ));
+function QuestionForm({ disabled, onSubmit }: FormProps) {
+    const { t: tran } = useTranslation();
+    const [text, setText] = useState("");
+
+    return (
+        <form
+            className={styles.input}
+            onSubmit={(e) => {
+                e.preventDefault();
+                const question = text.trim();
+                if (!question || disabled) return;
+                setText(""); // empty box, ready for the follow-up
+                onSubmit(question);
+            }}
+        >
+            <textarea
+                rows={3}
+                value={text}
+                placeholder={tran("chat.placeholder")}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault(); // Enter sends, Shift+Enter is a new line
+                        e.currentTarget.form?.requestSubmit();
+                    }
+                }}
+            />
+            <button type="submit" disabled={disabled}>
+                {tran("chat.send")}
+            </button>
+        </form>
+    );
 }
 
-export function ChatPanel({ runs, sending, error, onSend }: Props) {
-  const { t: tran } = useTranslation();
-  const [question, setQuestion] = useState("");
-  const [asked, setAsked] = useState(""); // shown while we wait for the answer
-  const end = useRef<HTMLDivElement>(null);
+type ExchangeProps = {
+    turn: Turn;
+    latest: boolean;
+    selected: boolean;
+    onSelect: () => void;
+};
 
-  useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth" }); // keep the newest exchange in view
-  }, [runs, sending]);
+function Exchange({ turn, latest, selected, onSelect }: ExchangeProps) {
+    const { t: tran } = useTranslation();
+    // the newest plan is open, older ones are one line; a click flips either
+    const [flipped, setFlipped] = useState(false);
+    const open = latest !== flipped;
 
-  return (
-    <section className={styles.panel}>
-      <div className={styles.log}>
-        {runs.map((run, i) => (
-          <article key={i} className={styles.exchange}>
-            <p className={styles.question}>{run.question}</p>
-            {run.steps.length > 0 && (
-              <h3 className={styles.plan}>{tran("chat.plan")}</h3>
+    return (
+        <article className={styles.exchange}>
+            <p
+                className={selected ? `${styles.question} ${styles.selected}` : styles.question}
+                onClick={onSelect}
+            >
+                {turn.prompt}
+            </p>
+            {open ? (
+                <div className={styles.planBlock}>
+                    <div className={styles.plan}>{tran("chat.plan")}</div>
+                    {turn.toolCalls.map((call) => (
+                        <ToolCallCard key={call.n} call={call} />
+                    ))}
+                </div>
+            ) : (
+                <button className={styles.collapsed} onClick={() => setFlipped(true)}>
+                    {tran("chat.toolCalls", { count: turn.toolCalls.length })}
+                </button>
             )}
-            <ol className={styles.steps}>
-              {run.steps.map((step) => (
-                <li key={step.n} className={styles.step}>
-                  <div className={styles.call}>
-                    <span className={styles.badge}>
-                      {LIBRARY[step.tool] ?? "?"}
-                    </span>
-                    <code>{callText(step)}</code>
-                  </div>
-                  <code className={styles.result}>
-                    → {step.result.ok ? step.result.summary : step.result.error}
-                  </code>
-                </li>
-              ))}
-            </ol>
             <div className={styles.answer}>
-              <AnswerText text={run.answer} />
+                <Markdown>{turn.answer}</Markdown>
             </div>
-          </article>
-        ))}
-        {sending && (
-          <article className={styles.exchange}>
-            <p className={styles.question}>{asked}</p>
-            <p className={styles.thinking}>{tran("chat.thinking")}</p>
-          </article>
-        )}
-        {error && <p className={styles.error}>{error}</p>}
-        <div ref={end} />
-      </div>
+        </article>
+    );
+}
 
-      <form
-        className={styles.input}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const text = question.trim();
-          if (!text || sending) return;
-          setAsked(text);
-          setQuestion(""); // empty box, ready for the follow-up
-          onSend(text);
-        }}
-      >
-        <input
-          value={question}
-          placeholder={tran("chat.placeholder")}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <button type="submit" disabled={sending}>
-          {tran("chat.send")}
-        </button>
-      </form>
-    </section>
-  );
+export function ChatPanel({ turns, selected, sending, error, onSend, onSelect }: Props) {
+    const { t: tran } = useTranslation();
+    const [asked, setAsked] = useState(""); // shown while we wait for the answer
+    const end = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        end.current?.scrollIntoView({ behavior: "smooth" }); // keep the newest exchange in view
+    }, [turns, sending]);
+
+    function submit(question: string) {
+        setAsked(question);
+        onSend(question);
+    }
+
+    return (
+        <section className={styles.panel}>
+            <div className={styles.log}>
+                {turns.map((turn, i) => (
+                    <Exchange
+                        key={i}
+                        turn={turn}
+                        latest={i === turns.length - 1}
+                        selected={i === selected}
+                        onSelect={() => onSelect(i)}
+                    />
+                ))}
+                {sending && (
+                    <article className={styles.exchange}>
+                        <p className={styles.question}>{asked}</p>
+                        <p className={styles.thinking}>{tran("chat.thinking")}</p>
+                    </article>
+                )}
+                {error && <p className={styles.error}>{error}</p>}
+                <div ref={end} />
+            </div>
+            <QuestionForm disabled={sending} onSubmit={submit} />
+        </section>
+    );
 }

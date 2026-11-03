@@ -1,6 +1,7 @@
 {
     "topbar": {
         "subtitle": "KI-Agent · SymPy · NumPy · Shapely · JSXGraph",
+        "newProblem": "Neues Problem",
         "examples": {
             "triangle": "Dreieck",
             "trig": "Trig-Graphen",
@@ -11,7 +12,12 @@
     },
     "chat": {
         "plan": "Agenten-Plan · Tool-Aufrufe",
+        "toolCalls": "▸ {{count}} Tool-Aufrufe",
         "placeholder": "Bitte ShapeMind, etwas zu zeichnen oder zu lösen…",
-        "send": "Senden"
+        "send": "Senden",
+        "thinking": "Denke nach…"
+    },
+    "stage": {
+        "hint": "Stelle eine Frage, dann erscheint hier die Zeichnung."
     }
 }

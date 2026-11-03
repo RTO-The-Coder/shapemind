@@ -1,6 +1,7 @@
 {
     "topbar": {
         "subtitle": "AI agent · SymPy · NumPy · Shapely · JSXGraph",
+        "newProblem": "New problem",
         "examples": {
             "triangle": "Triangle",
             "trig": "Trig graphs",
@@ -11,8 +12,12 @@
     },
     "chat": {
         "plan": "Agent plan · tool calls",
+        "toolCalls": "▸ {{count}} tool calls",
         "placeholder": "Ask ShapeMind to draw or solve something…",
         "send": "Send",
         "thinking": "Thinking…"
+    },
+    "stage": {
+        "hint": "Ask a question to see the drawing here."
     }
 }

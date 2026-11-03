@@ -2,7 +2,8 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    height: 100vh;
+    height: 100%;
+    min-height: 0;
     padding: 18px;
     background: var(--panel);
 }
@@ -31,6 +32,17 @@
     background: var(--topbar);
     color: #fff;
     line-height: 1.5;
+    cursor: pointer;
+}
+
+.selected {
+    outline: 2px solid var(--accent);
+}
+
+.planBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .plan {
@@ -42,90 +54,22 @@
     color: var(--mute);
 }
 
-.steps {
-    margin: 0;
+.collapsed {
+    align-self: flex-start;
     padding: 0;
-    list-style: none;
-    counter-reset: step;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.step {
-    counter-increment: step;
-    position: relative;
-    margin-left: 34px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-family: var(--mono);
-    font-size: 12px;
-}
-
-.step::before {
-    /* the number circle left of each card */
-    content: counter(step);
-    position: absolute;
-    left: -34px;
-    top: 6px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--bg);
+    border: none;
+    background: none;
     color: var(--mute);
-    font-family: var(--font);
-    font-size: 11px;
-}
-
-.step code {
-    font-family: inherit;
-    white-space: pre-wrap;
-}
-
-.result {
-    color: var(--mute);
+    font: inherit;
+    cursor: pointer;
 }
 
 .answer {
-    margin: 0;
     padding: 14px 18px;
     border: 1px solid var(--answer-border);
     border-radius: 12px;
     background: var(--answer-bg);
     line-height: 1.6;
-}
-
-.thinking {
-    margin: 0;
-    color: var(--mute);
-    font-style: italic;
-}
-
-.error {
-    margin: 0;
-    color: #b91c1c;
-}
-
-.call {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.badge {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--sympy);
-    color: #fff;
-    font-family: var(--font);
-    font-size: 11px;
-    font-weight: 600;
 }
 
 .answer p {
@@ -140,22 +84,37 @@
     color: var(--answer-strong);
 }
 
+.thinking {
+    margin: 0;
+    color: var(--mute);
+    font-style: italic;
+}
+
+.error {
+    margin: 0;
+    color: #b91c1c;
+}
+
 .input {
     display: flex;
     gap: 8px;
-    padding: 8px 8px 8px 16px;
+    padding: 12px 12px 12px 16px;
     border: 1px solid var(--line);
     border-radius: 12px;
 }
 
-.input input {
+.input textarea {
     flex: 1;
     border: none;
     outline: none;
+    resize: none;
     font: inherit;
+    font-size: 15px;
+    line-height: 1.5;
 }
 
 .input button {
+    align-self: flex-end;
     padding: 4px 12px;
     border: none;
     border-radius: 6px;
