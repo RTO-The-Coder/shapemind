@@ -1,0 +1,52 @@
+{
+    "scene": {
+        "centre": "O"
+    },
+    "number": {
+        "decimal": ","
+    },
+    "tool": {
+        "triangle_from_sas": "Triangle à partir de 2 côtés + angle : a={a} ; C={angle_c_deg}° ; b={b}",
+        "triangle_from_sss": "Triangle à partir de 3 côtés : a={a} ; b={b} ; c={c}",
+        "triangle_from_ssa": "Triangle à partir de 2 côtés + angle opposé : a={a} ; b={b} ; A={angle_a_deg}°",
+        "circumcircle": "Cercle circonscrit de {triangle_id}",
+        "rejected": "Appel refusé : {tool}"
+    },
+    "result": {
+        "triangle_from_sas": "Triangle {id} créé · c ≈ {c}",
+        "triangle_from_sss": "Triangle {id} créé · aire ≈ {area}",
+        "triangle_from_ssa": "Triangle {id} créé · c ≈ {c}",
+        "triangle_from_ssa_two": "2 triangles {ids} · c ≈ {c}",
+        "circumcircle": "Cercle circonscrit {id} de {triangle_id} · R ≈ {R}",
+        "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
+    },
+    "error": {
+        "sides_positive": "Les côtés doivent être supérieurs à 0.",
+        "angle_range": "L'angle doit être compris entre 0° et 180°.",
+        "sss_too_short": "{s1} + {s2} {sign} {longest} : la somme des deux plus petits côtés doit dépasser le plus grand.",
+        "ssa_a_too_short": "a = {a} est trop court : il doit valoir au moins b·sin A ≈ {height} pour atteindre le troisième côté.",
+        "ssa_angle_not_acute": "L'angle A = {angle_a}° n'est pas aigu, donc a doit être plus long que b = {b}.",
+        "unknown_triangle": "Aucun triangle avec l'identifiant « {triangle_id} ». Triangles existants : {triangles}"
+    },
+    "card": {
+        "side_c": "Côté c",
+        "angles": "Angles",
+        "area": "Aire",
+        "circumradius": "Rayon du cercle circonscrit"
+    },
+    "title": {
+        "solve_triangle": "Résoudre un triangle",
+        "circumcircle": "cercle circonscrit",
+        "none": "Aucun résultat"
+    },
+    "subtitle": {
+        "none": "aucun appel d'outil",
+        "single": "un seul appel d'outil",
+        "multi": "enchaînement de plusieurs outils"
+    },
+    "answer": {
+        "stopped": "Arrêté : trop d'étapes.",
+        "model_error": "Aucune réponse du modèle.",
+        "wrong_language": "Cette réponse n'est peut-être pas en français."
+    }
+}

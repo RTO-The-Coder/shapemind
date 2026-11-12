@@ -4,7 +4,7 @@ import json
 from sympy import Triangle, Circle
 
 from shapemind.agent.models import Step
-from shapemind.present.cards import number
+from shapemind.present.cards import ENGLISH, number
 from shapemind.scene.types import (
     AngleShape,
     Coord,
@@ -17,6 +17,7 @@ from shapemind.scene.types import (
     Viewport,
     Scene,
 )
+from shapemind.present.texts import Texts
 from shapemind.tools.workspace import Workspace
 
 ANGLE_ROLES = {"A": "secondary", "B": "highlight", "C": "primary"}  # as in scenario1.ts
@@ -56,7 +57,11 @@ def push_out(point: Coord, centre: Coord, distance: float) -> Coord:
 
 
 def triangle_shapes(
-    tid: str, named: dict[str, Coord], values: dict[str, float], step: int
+    tid: str,
+    named: dict[str, Coord],
+    values: dict[str, float],
+    step: int,
+    texts: Texts = ENGLISH,
 ) -> list[Shape]:
     """Corners, the triangle, side labels and angle marks. values is e.g. {"a": 5, "A": 43.9, …}."""
     ids = {
@@ -80,7 +85,7 @@ def triangle_shapes(
     for side, (p, q) in SIDES.items():
         middle = ((named[p][0] + named[q][0]) / 2, (named[p][1] + named[q][1]) / 2)
         x, y = push_out(middle, centre, gap)
-        text = f"{side} = {number(values[side], '')}"
+        text = f"{side} = {number(values[side], '', texts=texts)}"
         shapes.append(TextShape(id=f"{tid}.L{side}", x=x, y=y, text=text, step=step))
 
     (ax, ay), (bx, by), (cx, cy) = named["A"], named["B"], named["C"]
@@ -93,7 +98,7 @@ def triangle_shapes(
             AngleShape(
                 id=f"{tid}.angle{name}",
                 points=(arms[0], ids[name], arms[1]),
-                label=number(values[name], "°"),
+                label=number(values[name], "°", texts=texts),
                 role=ANGLE_ROLES[name],
                 step=step,
             )
@@ -102,7 +107,13 @@ def triangle_shapes(
 
 
 def circle_shapes(
-    cid: str, center: Coord, radius: float, corner_id: str, corner: Coord, step: int
+    cid: str,
+    center: Coord,
+    radius: float,
+    corner_id: str,
+    corner: Coord,
+    step: int,
+    texts: Texts = ENGLISH,
 ) -> list[Shape]:
     """Centre O, the dashed circle, a dashed radius to one corner, and its R label."""
     o = f"{cid}.O"
@@ -114,7 +125,12 @@ def circle_shapes(
     )
     return [
         PointShape(
-            id=o, x=ox, y=oy, label="O", role="secondary", step=step
+            id=o,
+            x=ox,
+            y=oy,
+            label=texts.get("scene.centre"),
+            role="secondary",
+            step=step,
         ),  # first: others refer to it
         CircleShape(
             id=cid, center=o, radius=radius, role="secondary", dashed=True, step=step
@@ -131,7 +147,7 @@ def circle_shapes(
             id=f"{cid}.LR",
             x=label_at[0],
             y=label_at[1],
-            text=f"R = {number(radius, '')}",
+            text=f"R = {number(radius, '', texts=texts)}",
             role="secondary",
             step=step,
         ),
@@ -166,7 +182,9 @@ def values_of(obj_id: str, result) -> dict[str, float]:
     }
 
 
-def build_scene(steps: list[Step], workspace: Workspace, earlier: list[Step]) -> Scene:
+def build_scene(
+    steps: list[Step], workspace: Workspace, earlier: list[Step], texts: Texts = ENGLISH
+) -> Scene:
     """The drawing for one turn, from what its successful steps built. earlier: steps of past turns."""
     shapes: list[Shape] = []
     named: dict[str, dict[str, Coord]] = {}  # triangle id → its named corners
@@ -174,7 +192,7 @@ def build_scene(steps: list[Step], workspace: Workspace, earlier: list[Step]) ->
     def draw_triangle(tid: str, result, step: int) -> None:
         values = values_of(tid, result)
         named[tid] = corners(workspace.get(tid), values)
-        shapes.extend(triangle_shapes(tid, named[tid], values, step))
+        shapes.extend(triangle_shapes(tid, named[tid], values, step, texts=texts))
 
     for step in (s for s in steps if s.result.ok):
         for obj_id in step.result.ids:
@@ -196,7 +214,13 @@ def build_scene(steps: list[Step], workspace: Workspace, earlier: list[Step]) ->
                 center = (values["center_x"], values["center_y"])
                 shapes.extend(
                     circle_shapes(
-                        obj_id, center, values["R"], f"{tid}.B", named[tid]["B"], step.n
+                        obj_id,
+                        center,
+                        values["R"],
+                        f"{tid}.B",
+                        named[tid]["B"],
+                        step.n,
+                        texts=texts,
                     )
                 )
     return Scene(viewport=viewport(shapes), objects=shapes)

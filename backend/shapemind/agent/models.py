@@ -27,3 +27,6 @@ class AgentRun(BaseModel):
     duration_ms: int = 0
     max_tokens_in: int = 0  # biggest single LLM call: what must fit in Qwen's context
     tokens_in: int = 0  # all LLM calls of this question together
+    language_ok: bool = (
+        True  # False: still another language after the one retry; the UI shows a note
+    )

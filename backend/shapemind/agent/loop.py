@@ -1,6 +1,6 @@
 import time
 
-from pydantic_ai import Agent, RunContext, capture_run_messages
+from pydantic_ai import Agent, ModelRetry, RunContext, capture_run_messages
 from pydantic_ai.exceptions import (
     ModelAPIError,
     UnexpectedModelBehavior,
@@ -8,8 +8,10 @@ from pydantic_ai.exceptions import (
 )
 from pydantic_ai.messages import (
     ModelMessage,
+    ModelRequest,
     ModelResponse,
     RetryPromptPart,
+    SystemPromptPart,
     ToolCallPart,
     ToolReturnPart,
 )
@@ -19,8 +21,9 @@ from pydantic_ai.usage import UsageLimits
 
 from shapemind.agent.context import build_context
 from shapemind.agent.conversation import Conversation
+from shapemind.agent.language import in_language
 from shapemind.agent.models import AgentRun, Step, REJECTED
-from shapemind.agent.prompts import SYSTEM_PROMPT
+from shapemind.agent.prompts import system_prompt
 from shapemind.tools import geometry
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
@@ -32,9 +35,7 @@ MAX_TURNS = 10  # safety limit: LLM calls per question
 model = OpenAIChatModel(
     MODEL, provider=OpenAIProvider(base_url=BASE_URL, api_key="no-key")
 )  # LM Studio ignores the key
-agent = Agent(
-    model=model, deps_type=Workspace, system_prompt=SYSTEM_PROMPT, retries=MAX_TURNS
-)
+agent = Agent(model=model, deps_type=Conversation, retries=MAX_TURNS)
 
 
 @agent.tool
@@ -49,7 +50,9 @@ def triangle_from_sas(
         angle_c_deg: Angle between a and b, in degrees
         b: Second side length
     """
-    return geometry.triangle_from_sas(ctx.deps, a=a, angle_c_deg=angle_c_deg, b=b)
+    return geometry.triangle_from_sas(
+        ctx.deps.workspace, a=a, angle_c_deg=angle_c_deg, b=b
+    )
 
 
 @agent.tool
@@ -64,7 +67,7 @@ def triangle_from_sss(
         b: Second side length
         c: Third side length
     """
-    return geometry.triangle_from_sss(ctx.deps, a=a, b=b, c=c)
+    return geometry.triangle_from_sss(ctx.deps.workspace, a=a, b=b, c=c)
 
 
 @agent.tool
@@ -80,7 +83,9 @@ def triangle_from_ssa(
         b: The other known side
         angle_a_deg: Angle A in degrees, opposite side a
     """
-    return geometry.triangle_from_ssa(ctx.deps, a=a, b=b, angle_a_deg=angle_a_deg)
+    return geometry.triangle_from_ssa(
+        ctx.deps.workspace, a=a, b=b, angle_a_deg=angle_a_deg
+    )
 
 
 @agent.tool
@@ -91,7 +96,7 @@ def circumcircle(ctx: RunContext[Workspace], triangle_id: str) -> ToolResult:
     Args:
         triangle_id: Id of a triangle, e.g. T1
     """
-    return geometry.circumcircle(ctx.deps, triangle_id=triangle_id)
+    return geometry.circumcircle(ctx.deps.workspace, triangle_id=triangle_id)
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
@@ -132,6 +137,9 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
         conversation = Conversation()
 
     started = time.perf_counter()
+    if not conversation.messages:
+        rules = SystemPromptPart(system_prompt(conversation.language))
+        conversation.messages = [ModelRequest(parts=[rules])]
     history = build_context(
         conversation=conversation
     )  # what Qwen sees; the stored chat stays complete
@@ -146,12 +154,13 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
             result = await agent.run(
                 question,
                 message_history=history,  # whole chat up to follow-up 6, then the window
-                deps=conversation.workspace,
+                deps=conversation,
                 model_settings={"temperature": 0},
                 usage_limits=UsageLimits(request_limit=MAX_TURNS),
             )
             agent_run.status = "answered"
             agent_run.answer = result.output
+            agent_run.language_ok = in_language(result.output, conversation.language)
             conversation.messages = [*conversation.messages, *result.new_messages()]
         except (UsageLimitExceeded, UnexpectedModelBehavior):
             pass  # a limit was hit: status stays "stopped"
@@ -166,3 +175,17 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
     agent_run.tokens_in = sum(inputs)
     agent_run.max_tokens_in = max(inputs, default=0)
     return agent_run
+
+
+LANGUAGE_NAMES = {"en": "English", "de": "German", "fr": "French"}
+
+
+@agent.output_validator
+def answer_in_language(ctx: RunContext[Conversation], answer: str) -> str:
+    """Qwen's first answer in the wrong language goes back once; the rewrite is kept either way."""
+    if ctx.retry == 0 and not in_language(answer, ctx.deps.language):
+        name = LANGUAGE_NAMES[ctx.deps.language]
+        raise ModelRetry(
+            f"Your answer was not in {name}. Write the same answer again in {name}."
+        )
+    return answer

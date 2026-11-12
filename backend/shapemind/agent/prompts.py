@@ -1,3 +1,5 @@
+from shapemind.present.texts import Language
+
 SYSTEM_PROMPT = """You are ShapeMind, a geometry assistant.
 Rules:
 1. Never calculate numbers yourself. Every number you mention must come from a tool result.
@@ -15,3 +17,19 @@ Rules:
 10. A change ("make …", "change …") applies to the most recent triangle unless the user names another
     one. Build the changed triangle new and redo everything that was done for the original
     (for example its circumcircle)."""
+
+
+LANGUAGE_RULES = {  # the exact text tested on question 1 in DE and FR
+    "en": "",
+    "de": "Answer in German. Write decimals with a comma (6,24). "
+    "Use these terms: Umkreis, Umkreisradius, Kosinussatz, Flächeninhalt.",
+    "fr": "Answer in French. Write decimals with a comma (6,24). "
+    "Use these terms: cercle circonscrit, rayon du cercle circonscrit, loi des cosinus, aire. "
+    "Put a space before ? ! : ;",
+}
+
+
+def system_prompt(language: Language) -> str:
+    """The rules plus the language rule as ONE text: Qwen's template refuses a second system message."""
+    rule = LANGUAGE_RULES[language]
+    return f"{SYSTEM_PROMPT}\n\n{rule}" if rule else SYSTEM_PROMPT

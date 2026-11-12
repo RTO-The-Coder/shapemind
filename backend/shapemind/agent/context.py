@@ -8,7 +8,7 @@ from pydantic_ai.messages import (
 )
 
 from shapemind.agent.conversation import Conversation
-from shapemind.agent.prompts import SYSTEM_PROMPT
+from shapemind.agent.prompts import system_prompt
 from shapemind.tools.result import ToolResult
 
 WINDOW = 6  # Qwen always gets the last 6 questions in full; older ones only as the list of objects
@@ -17,7 +17,9 @@ WINDOW = 6  # Qwen always gets the last 6 questions in full; older ones only as 
 def facts(messages: list[ModelMessage]) -> str:
     """One line per object (T1, K1 …), numbers taken from the ToolResults in the stored chat.
     A triangle's line also names its circumcircle; the last line names the most recent triangle."""
-    calls: dict[str, ToolCallPart] = {}  # tool_call_id → the call (which triangle a circle is for)
+    calls: dict[
+        str, ToolCallPart
+    ] = {}  # tool_call_id → the call (which triangle a circle is for)
     lines: dict[str, str] = {}  # id → its line, in the order the objects were made
     last_triangle = None
     for message in messages:
@@ -72,8 +74,10 @@ def build_context(conversation: Conversation) -> list[ModelMessage]:
         return messages
 
     rules_and_objects = (
-        f"{SYSTEM_PROMPT}\n\nObjects built so far (use these ids and values):\n"
+        f"{system_prompt(conversation.language)}\n\nObjects built so far (use these ids and values):\n"
         f"{facts(messages)}"
     )
-    last_questions = messages[starts[-WINDOW] :]  # one old question drops out per follow-up
+    last_questions = messages[
+        starts[-WINDOW] :
+    ]  # one old question drops out per follow-up
     return [ModelRequest(parts=[SystemPromptPart(rules_and_objects)]), *last_questions]

@@ -6,9 +6,10 @@ import { ChatPanel } from "./components/ChatPanel";
 import { Stage } from "./components/Stage";
 import { TopBar } from "./components/TopBar";
 import styles from "./App.module.css";
+import type { Language } from "./i18n";
 
 export default function App() {
-  const { t: tran } = useTranslation();
+  const { t: tran, i18n } = useTranslation();
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [selected, setSelected] = useState(0); // which turn the stage shows
@@ -19,12 +20,16 @@ export default function App() {
     setSending(true);
     setError("");
     try {
-      const data = await postChat(question, conversationId);
+      const data = await postChat(
+        question,
+        conversationId,
+        (i18n.resolvedLanguage ?? "en") as Language,
+      );
       setConversationId(data.conversation_id);
       setTurns((previous) => [...previous, data.turn]);
       setSelected(turns.length); // the new turn is the last one
     } catch (error) {
-      setError(`Could not reach the API: ${error}`);
+      setError(tran("chat.apiError", { error: String(error) }));
     } finally {
       setSending(false);
     }

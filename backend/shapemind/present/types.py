@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from shapemind.scene.types import Scene
+from shapemind.present.texts import Language
 
 Library = Literal["sympy", "numpy", "shapely", "scene", "llm"]
 
@@ -36,3 +37,4 @@ class Turn(BaseModel):
     subtitle: str
     cards: list[ResultCard]
     scene: Scene
+    language: Language

@@ -1,9 +1,18 @@
+import pytest
 import json
 
 from shapemind.agent.models import Step
-from shapemind.present.cards import cards
+from shapemind.present.cards import cards, number
+from shapemind.present.texts import Texts
 from shapemind.tools import geometry
 from shapemind.tools.workspace import Workspace
+
+
+@pytest.mark.parametrize(
+    ("language", "expected"), [("en", "43.9°"), ("de", "43,9°"), ("fr", "43,9°")]
+)
+def test_number_takes_the_decimal_separator_from_the_language(language, expected):
+    assert number(43.8979, "°", Texts(language)) == expected
 
 
 def steps_for_question_1() -> list[Step]:

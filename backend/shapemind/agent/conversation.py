@@ -4,6 +4,7 @@ from pydantic_ai.messages import ModelMessage
 
 from shapemind.agent.models import AgentRun
 from shapemind.present.types import Turn
+from shapemind.present.texts import Language
 from shapemind.tools.workspace import Workspace
 
 
@@ -15,3 +16,4 @@ class Conversation:
     messages: list[ModelMessage] = field(default_factory=list)
     runs: list[AgentRun] = field(default_factory=list)
     turns: list[Turn] = field(default_factory=list)
+    language: Language = "en"

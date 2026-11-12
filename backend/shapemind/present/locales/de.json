@@ -1,0 +1,52 @@
+{
+    "scene": {
+        "centre": "M"
+    },
+    "number": {
+        "decimal": ","
+    },
+    "tool": {
+        "triangle_from_sas": "Dreieck aus 2 Seiten + Winkel: a={a}; C={angle_c_deg}°; b={b}",
+        "triangle_from_sss": "Dreieck aus 3 Seiten: a={a}; b={b}; c={c}",
+        "triangle_from_ssa": "Dreieck aus 2 Seiten + Gegenwinkel: a={a}; b={b}; A={angle_a_deg}°",
+        "circumcircle": "Umkreis von {triangle_id}",
+        "rejected": "Abgelehnter Aufruf: {tool}"
+    },
+    "result": {
+        "triangle_from_sas": "Dreieck {id} erstellt · c ≈ {c}",
+        "triangle_from_sss": "Dreieck {id} erstellt · Flächeninhalt ≈ {area}",
+        "triangle_from_ssa": "Dreieck {id} erstellt · c ≈ {c}",
+        "triangle_from_ssa_two": "2 Dreiecke {ids} · c ≈ {c}",
+        "circumcircle": "Umkreis {id} von {triangle_id} · R ≈ {R}",
+        "rejected": "Der Aufruf passte nicht zum Tool; Qwen sollte es erneut versuchen."
+    },
+    "error": {
+        "sides_positive": "Die Seiten müssen größer als 0 sein.",
+        "angle_range": "Der Winkel muss zwischen 0° und 180° liegen.",
+        "sss_too_short": "{s1} + {s2} {sign} {longest}: Die beiden kürzeren Seiten müssen zusammen länger sein als die längste.",
+        "ssa_a_too_short": "a = {a} ist zu kurz: a muss mindestens b·sin A ≈ {height} sein, um die dritte Seite zu erreichen.",
+        "ssa_angle_not_acute": "Der Winkel A = {angle_a}° ist nicht spitz, daher muss a länger sein als b = {b}.",
+        "unknown_triangle": "Kein Dreieck mit der ID „{triangle_id}“. Vorhandene Dreiecke: {triangles}"
+    },
+    "card": {
+        "side_c": "Seite c",
+        "angles": "Winkel",
+        "area": "Flächeninhalt",
+        "circumradius": "Umkreisradius"
+    },
+    "title": {
+        "solve_triangle": "Dreieck berechnen",
+        "circumcircle": "Umkreis",
+        "none": "Kein Ergebnis"
+    },
+    "subtitle": {
+        "none": "kein Tool-Aufruf",
+        "single": "ein Tool-Aufruf",
+        "multi": "mehrstufige Tool-Verkettung"
+    },
+    "answer": {
+        "stopped": "Abgebrochen: zu viele Schritte.",
+        "model_error": "Keine Antwort vom Modell erhalten.",
+        "wrong_language": "Diese Antwort ist möglicherweise nicht auf Deutsch."
+    }
+}

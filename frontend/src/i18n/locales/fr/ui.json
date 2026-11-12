@@ -15,7 +15,8 @@
         "toolCalls": "▸ {{count}} appels d’outils",
         "placeholder": "Demandez à ShapeMind de dessiner ou de résoudre…",
         "send": "Envoyer",
-        "thinking": "Réflexion…"
+        "thinking": "Réflexion…",
+        "apiError": "Impossible de joindre l’API : {{error}}"
     },
     "stage": {
         "hint": "Posez une question pour voir le dessin ici."

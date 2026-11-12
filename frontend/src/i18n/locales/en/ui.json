@@ -15,7 +15,8 @@
         "toolCalls": "▸ {{count}} tool calls",
         "placeholder": "Ask ShapeMind to draw or solve something…",
         "send": "Send",
-        "thinking": "Thinking…"
+        "thinking": "Thinking…",
+        "apiError": "Could not reach the API: {{error}}"
     },
     "stage": {
         "hint": "Ask a question to see the drawing here."

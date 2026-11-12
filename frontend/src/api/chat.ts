@@ -1,4 +1,5 @@
 import type { Turn } from "../chat/types";
+import type { Language } from "../i18n";
 
 const API_URL = "http://localhost:8000/api/chat";
 
@@ -38,11 +39,16 @@ export type ChatResponse = {
 export async function postChat(
   question: string,
   conversationId: string | null,
+  language: Language,
 ): Promise<ChatResponse> {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question, conversation_id: conversationId }),
+    body: JSON.stringify({
+      question,
+      conversation_id: conversationId,
+      language,
+    }),
   });
   return response.json();
 }

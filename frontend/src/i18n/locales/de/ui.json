@@ -15,7 +15,8 @@
         "toolCalls": "▸ {{count}} Tool-Aufrufe",
         "placeholder": "Bitte ShapeMind, etwas zu zeichnen oder zu lösen…",
         "send": "Senden",
-        "thinking": "Denke nach…"
+        "thinking": "Denke nach…",
+        "apiError": "Die API ist nicht erreichbar: {{error}}"
     },
     "stage": {
         "hint": "Stelle eine Frage, dann erscheint hier die Zeichnung."

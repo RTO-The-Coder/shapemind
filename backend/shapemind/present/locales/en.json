@@ -1,0 +1,52 @@
+{
+    "scene": {
+        "centre": "O"
+    },
+    "number": {
+        "decimal": "."
+    },
+    "tool": {
+        "triangle_from_sas": "Triangle from 2 sides + angle: a={a}, C={angle_c_deg}°, b={b}",
+        "triangle_from_sss": "Triangle from 3 sides: a={a}, b={b}, c={c}",
+        "triangle_from_ssa": "Triangle from 2 sides + opposite angle: a={a}, b={b}, A={angle_a_deg}°",
+        "circumcircle": "Circumcircle of {triangle_id}",
+        "rejected": "Rejected call: {tool}"
+    },
+    "result": {
+        "triangle_from_sas": "Triangle {id} created · c ≈ {c}",
+        "triangle_from_sss": "Triangle {id} created · area ≈ {area}",
+        "triangle_from_ssa": "Triangle {id} created · c ≈ {c}",
+        "triangle_from_ssa_two": "2 triangles {ids} · c ≈ {c}",
+        "circumcircle": "Circumcircle {id} of {triangle_id} · R ≈ {R}",
+        "rejected": "The call did not fit the tool; Qwen was asked to try again."
+    },
+    "error": {
+        "sides_positive": "Sides must be greater than 0.",
+        "angle_range": "The angle must be between 0° and 180°.",
+        "sss_too_short": "{s1} + {s2} {sign} {longest}: the two shorter sides must add up to more than the longest.",
+        "ssa_a_too_short": "a = {a} is too short: it must be at least b·sin A ≈ {height} to reach the third side.",
+        "ssa_angle_not_acute": "Angle A = {angle_a}° is not acute, so side a must be longer than b = {b}.",
+        "unknown_triangle": "No triangle with id '{triangle_id}'. Existing triangles: {triangles}"
+    },
+    "card": {
+        "side_c": "Side c",
+        "angles": "Angles",
+        "area": "Area",
+        "circumradius": "Circumradius"
+    },
+    "title": {
+        "solve_triangle": "Solve a triangle",
+        "circumcircle": "circumcircle",
+        "none": "No result"
+    },
+    "subtitle": {
+        "none": "no tool call",
+        "single": "single tool call",
+        "multi": "multi-step tool chaining"
+    },
+    "answer": {
+        "stopped": "Stopped: too many steps.",
+        "model_error": "Could not get a reply from the model.",
+        "wrong_language": "This answer may not be in English."
+    }
+}

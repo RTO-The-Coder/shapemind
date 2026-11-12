@@ -23,13 +23,17 @@ def triangle_from_sas(
     """Build a triangle from two sides a, b and the angle C between them (degrees)."""
     if a <= 0 or b <= 0:
         return ToolResult(
-            ok=False, summary="Invalid input", error="Sides must be greater than 0."
+            ok=False,
+            summary="Invalid input",
+            error="Sides must be greater than 0.",
+            error_key="sides_positive",
         )
     if not 0 < angle_c_deg < 180:
         return ToolResult(
             ok=False,
             summary="Invalid input",
             error="The angle must be between 0° and 180°.",
+            error_key="angle_range",
         )
 
     # Rational keeps 4.2 exact (21/5) instead of a rounded float
@@ -70,7 +74,10 @@ def triangle_from_sss(ws: Workspace, a: float, b: float, c: float) -> ToolResult
     """Build a triangle from its three sides a, b, c."""
     if a <= 0 or b <= 0 or c <= 0:
         return ToolResult(
-            ok=False, summary="Invalid input", error="Sides must be greater than 0."
+            ok=False,
+            summary="Invalid input",
+            error="Sides must be greater than 0.",
+            error_key="sides_positive",
         )
 
     sides = [Rational(str(x)) for x in (a, b, c)]  # exact, so 1.1 + 2.2 == 3.3 holds
@@ -81,6 +88,13 @@ def triangle_from_sss(ws: Workspace, a: float, b: float, c: float) -> ToolResult
             ok=False,
             summary="No such triangle",
             error=f"{float(s1):g} + {float(s2):g} {sign} {float(longest):g}: the two shorter sides must add up to more than the longest.",
+            error_key="sss_too_short",
+            error_args={
+                "s1": float(s1),
+                "s2": float(s2),
+                "sign": sign,
+                "longest": float(longest),
+            },
         )
 
     triangle = Triangle(sss=tuple(sides))
@@ -118,13 +132,17 @@ def triangle_from_ssa(
     """Build 0, 1 or 2 triangles from sides a, b and the angle A opposite side a (degrees)."""
     if a <= 0 or b <= 0:
         return ToolResult(
-            ok=False, summary="Invalid input", error="Sides must be greater than 0."
+            ok=False,
+            summary="Invalid input",
+            error="Sides must be greater than 0.",
+            error_key="sides_positive",
         )
     if not 0 < angle_a_deg < 180:
         return ToolResult(
             ok=False,
             summary="Invalid input",
             error="The angle must be between 0° and 180°.",
+            error_key="angle_range",
         )
 
     side_a, side_b, angle_a = (Rational(str(x)) for x in (a, b, angle_a_deg))
@@ -138,6 +156,8 @@ def triangle_from_ssa(
             summary="No such triangle",
             values={"solution_count": 0},
             error=f"a = {a:g} is too short: it must be at least b·sin A ≈ {float(height):.2f} to reach the third side.",
+            error_key="ssa_a_too_short",
+            error_args={"a": a, "height": round(float(height), 2)},
         )
 
     angle_b1 = deg(asin(sin_b))
@@ -151,6 +171,8 @@ def triangle_from_ssa(
             summary="No such triangle",
             values={"solution_count": 0},
             error=f"Angle A = {angle_a_deg:g}° is not acute, so side a must be longer than b = {b:g}.",
+            error_key="ssa_angle_not_acute",
+            error_args={"angle_a": angle_a_deg, "b": b},
         )
 
     sin_a, cos_a = sin(angle_a * pi / 180), cos(angle_a * pi / 180)
@@ -214,6 +236,8 @@ def circumcircle(ws: Workspace, triangle_id: str) -> ToolResult:
             ok=False,
             summary="Unknown triangle",
             error=f"No triangle with id '{triangle_id}'. Existing triangles: {triangles}",
+            error_key="unknown_triangle",
+            error_args={"triangle_id": triangle_id, "triangles": ", ".join(triangles)},
         )
 
     circle = triangle.circumcircle

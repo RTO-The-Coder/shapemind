@@ -1,7 +1,9 @@
 import asyncio
 
+from shapemind.agent.conversation import Conversation
 from shapemind.agent.loop import run
 from shapemind.agent.models import AgentRun
+from shapemind.present.texts import Language
 
 RUNS = 2  # how often each question is asked
 
@@ -133,16 +135,42 @@ CASES = [
     ),
 ]
 
-if __name__ == "__main__":
-    passed = 0
-    total = 0
+DE_Q1 = "Ein Dreieck hat die Seiten 5 und 7, der eingeschlossene Winkel beträgt 60°. Berechne die fehlende Seite, die Winkel und den Flächeninhalt und zeichne den Umkreis."
+FR_Q1 = "Un triangle a deux côtés de 5 et 7, avec un angle de 60° entre eux. Calcule le côté manquant, les angles et l'aire, puis trace son cercle circonscrit."
 
-    for question, tools, values, phrases in CASES:
+# spec §16.7: (language, questions asked in one conversation; for the LAST one: tools, values, phrases)
+LOCALISED_CASES = [
+    ("de", [DE_Q1], [SAS, CIRCLE], SCENARIO_1, ["6,24", "Umkreis"]),
+    ("de", [DE_Q1, "Wie groß ist der Umkreisradius?"], [], {}, ["3,61"]),
+    ("de", [DE_Q1, "Mach die Seite 5 zu 6."], [SAS, CIRCLE], {"T2.c": 6.5574}, ["6,56"]),
+    ("fr", [FR_Q1], [SAS, CIRCLE], SCENARIO_1, ["6,24", "cercle circonscrit"]),
+    ("fr", [FR_Q1, "Quel est le rayon du cercle circonscrit ?"], [], {}, ["3,61"]),
+    ("fr", [FR_Q1, "Remplace le côté 5 par 6."], [SAS, CIRCLE], {"T2.c": 6.5574}, ["6,56"]),
+]
+
+
+async def ask(language: Language, questions: list[str]) -> AgentRun:
+    """Ask the questions in one conversation; the last one's run is the one checked."""
+    conversation = Conversation(language=language)
+    for question in questions:
+        agent_run = await run(question=question, conversation=conversation)
+    return agent_run
+
+
+async def main() -> None:
+    """All runs in ONE event loop (asyncio.run per question can hit "Event loop is closed")."""
+    english = [
+        ("en", [question], tools, values, phrases)
+        for question, tools, values, phrases in CASES
+    ]
+    passed = total = 0
+    for language, questions, tools, values, phrases in english + LOCALISED_CASES:
         print("\n" + "=" * 80)
-        print("QUESTION:", question)
+        print(f"[{language}] QUESTION:", " → ".join(questions))
         for i in range(RUNS):
-            agent_run = asyncio.run(run(question=question))
+            agent_run = await ask(language, questions)
             ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
+            ok = ok and agent_run.language_ok  # still the wrong language after the retry = FAIL
             total += 1
             passed += ok
 
@@ -156,3 +184,7 @@ if __name__ == "__main__":
 
     print("\n" + "=" * 80)
     print(f"Checks passed: {passed} / {total}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

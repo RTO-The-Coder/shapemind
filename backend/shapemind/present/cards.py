@@ -1,31 +1,38 @@
 from shapemind.agent.models import Step
+from shapemind.present.texts import Texts
 from shapemind.present.types import ResultCard
 
-# per tool: (label, value names, unit); values are read as "<id>.<name>", e.g. "T1.c"
+ENGLISH = Texts("en")
+
+# per tool: (label key in locales/*.json, value names, unit); values are read as "<id>.<name>", e.g. "T1.c"
 CARDS = {
     "triangle_from_sas": [
-        ("Side c", ["c"], ""),
-        ("Angles", ["A", "B", "C"], "°"),
-        ("Area", ["area"], ""),
+        ("card.side_c", ["c"], ""),
+        ("card.angles", ["A", "B", "C"], "°"),
+        ("card.area", ["area"], ""),
     ],
-    "triangle_from_sss": [("Angles", ["A", "B", "C"], "°"), ("Area", ["area"], "")],
-    "circumcircle": [("Circumradius", ["R"], "")],
+    "triangle_from_sss": [
+        ("card.angles", ["A", "B", "C"], "°"),
+        ("card.area", ["area"], ""),
+    ],
+    "circumcircle": [("card.circumradius", ["R"], "")],
 }
 
 
-def number(value: float, unit: str) -> str:
-    """Angles 1 decimal, lengths and areas 2; whole numbers without decimals (60°, not 60.0°)."""
+def number(value: float, unit: str, texts: Texts = ENGLISH) -> str:
+    """Angles 1 decimal, lengths and areas 2; whole numbers without decimals (60°, not 60.0°).
+    The decimal separator comes from the language's JSON file: 6.24 / 6,24."""
     rounded = round(value, 1 if unit == "°" else 2)
     text = (
         f"{rounded:.0f}"
         if rounded.is_integer()
         else f"{rounded:.{1 if unit == '°' else 2}f}"
     )
-    return text + unit
+    return text.replace(".", texts.get("number.decimal")) + unit
 
 
-def cards(steps: list[Step]) -> list[ResultCard]:
-    """The cards for one turn: only tools that ran and succeeded, in call order."""
+def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
+    """The cards for one turn: only tools that ran and succeeded, in call order, in the turn's language."""
     result_cards = []
     for step in steps:
         if not step.result.ok:
@@ -33,8 +40,10 @@ def cards(steps: list[Step]) -> list[ResultCard]:
         for obj_id in step.result.ids:
             for label, names, unit in CARDS.get(step.tool, []):
                 values = [
-                    number(step.result.values[f"{obj_id}.{name}"], unit)
+                    number(step.result.values[f"{obj_id}.{name}"], unit, texts)
                     for name in names
                 ]
-                result_cards.append(ResultCard(label=label, value=" · ".join(values)))
+                result_cards.append(
+                    ResultCard(label=texts.get(label), value=" · ".join(values))
+                )
     return result_cards
