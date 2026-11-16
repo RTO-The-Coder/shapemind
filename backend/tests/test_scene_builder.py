@@ -140,3 +140,21 @@ def test_failed_steps_draw_nothing():
     )
     scene = build_scene([step], ws, earlier=[])
     assert scene.objects == [] and scene.viewport.bbox == (-5, 5, 5, -5)
+
+
+def test_question_5_scene_shares_corners_and_draws_the_construction():
+    ws = Workspace()
+    result = geometry.triangle_from_ssa(ws, a=7, b=10, angle_a_deg=40)
+    step = Step(
+        n=1,
+        tool="triangle_from_ssa",
+        arguments=json.dumps({"a": 7, "b": 10, "angle_a_deg": 40}),
+        result=result,
+    )
+    scene = build_scene([step], ws, earlier=[])
+    shapes = {s.id: s for s in scene.objects}
+    assert [s.id for s in scene.objects if s.type == "point"] == ["A", "C", "B1", "B2"]
+    assert shapes["circle"].radius == 7 and shapes["circle"].dashed
+    assert shapes["ray"].dashed
+    assert (shapes["T1"].role, shapes["T2"].role) == ("secondary", "primary")
+    assert shapes["angA"].label == "40°"

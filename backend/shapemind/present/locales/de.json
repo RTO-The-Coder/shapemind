@@ -32,7 +32,9 @@
         "side_c": "Seite c",
         "angles": "Winkel",
         "area": "Flächeninhalt",
-        "circumradius": "Umkreisradius"
+        "circumradius": "Umkreisradius",
+        "solutions": "Lösungen",
+        "triangle": "Dreieck {n}"
     },
     "title": {
         "solve_triangle": "Dreieck berechnen",

@@ -32,7 +32,9 @@
         "side_c": "Côté c",
         "angles": "Angles",
         "area": "Aire",
-        "circumradius": "Rayon du cercle circonscrit"
+        "circumradius": "Rayon du cercle circonscrit",
+        "solutions": "Solutions",
+        "triangle": "Triangle {n}"
     },
     "title": {
         "solve_triangle": "Résoudre un triangle",

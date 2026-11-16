@@ -16,6 +16,7 @@ from shapemind.scene.types import (
     SegmentShape,
     Viewport,
     Scene,
+    RayShape,
 )
 from shapemind.present.texts import Texts
 from shapemind.tools.workspace import Workspace
@@ -195,6 +196,19 @@ def build_scene(
         shapes.extend(triangle_shapes(tid, named[tid], values, step, texts=texts))
 
     for step in (s for s in steps if s.result.ok):
+        if step.tool == "triangle_from_ssa" and len(step.result.ids) == 2:
+            first, second = step.result.ids
+            values = values_of(first, step.result)
+            shapes.extend(
+                ambiguous_shapes(
+                    corners(workspace.get(first), values),
+                    corners(workspace.get(second), values_of(second, step.result)),
+                    values,
+                    step.n,
+                    texts=texts,
+                )
+            )
+            continue
         for obj_id in step.result.ids:
             obj = workspace.get(obj_id)
             if isinstance(obj, Triangle):
@@ -224,3 +238,61 @@ def build_scene(
                     )
                 )
     return Scene(viewport=viewport(shapes), objects=shapes)
+
+
+def ambiguous_shapes(
+    first: dict[str, Coord],
+    second: dict[str, Coord],
+    values: dict[str, float],
+    step: int,
+    texts: Texts = ENGLISH,
+) -> list[Shape]:
+    """Question 5: two triangles that share corners A and C.
+    first / second: named corners of T1 and T2. values: a, b, A (the same in both triangles)."""
+    (ax, ay), angle = first["A"], math.radians(values["A"])
+    (cx, cy), (b1x, b1y), (b2x, b2y) = first["C"], first["B"], second["B"]
+    gap = 0.07 * values["b"]  # label distance, as in triangle_shapes
+    a1 = push_out(((b1x + cx) / 2, (b1y + cy) / 2), (ax, ay), gap)
+    a2 = push_out(((b2x + cx) / 2, (b2y + cy) / 2), (ax, ay), gap)
+    side_a = f"a = {number(values['a'], '', texts=texts)}"
+    side_b = f"b = {number(values['b'], '', texts=texts)}"
+    return [
+        PointShape(id="A", x=ax, y=ay, label="A", step=step),
+        PointShape(id="C", x=first["C"][0], y=first["C"][1], label="C", step=step),
+        PointShape(
+            id="B1",
+            x=first["B"][0],
+            y=first["B"][1],
+            label="B₁",
+            role="secondary",
+            step=step,
+        ),
+        PointShape(id="B2", x=second["B"][0], y=second["B"][1], label="B₂", step=step),
+        RayShape(
+            id="ray",
+            from_="A",
+            through=(ax + math.cos(angle), ay + math.sin(angle)),
+            role="construction",
+            dashed=True,
+            step=step,
+        ),
+        CircleShape(
+            id="circle",
+            center="C",
+            radius=values["a"],
+            role="construction",
+            dashed=True,
+            step=step,
+        ),
+        PolygonShape(id="T1", vertices=["A", "B1", "C"], role="secondary", step=step),
+        PolygonShape(id="T2", vertices=["A", "B2", "C"], step=step),
+        AngleShape(
+            id="angA",
+            points=("C", "A", "B1"),
+            label=number(values["A"], "°", texts=texts),
+            step=step,
+        ),
+        TextShape(id="Lb", x=(ax + cx) / 2, y=ay - gap, text=side_b, step=step),
+        TextShape(id="La1", x=a1[0], y=a1[1], text=side_a, role="secondary", step=step),
+        TextShape(id="La2", x=a2[0], y=a2[1], text=side_a, step=step),
+    ]

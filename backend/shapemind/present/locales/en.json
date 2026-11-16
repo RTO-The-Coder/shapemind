@@ -32,7 +32,9 @@
         "side_c": "Side c",
         "angles": "Angles",
         "area": "Area",
-        "circumradius": "Circumradius"
+        "circumradius": "Circumradius",
+        "solutions": "Solutions",
+        "triangle": "Triangle {n}"
     },
     "title": {
         "solve_triangle": "Solve a triangle",

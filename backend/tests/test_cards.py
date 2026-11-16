@@ -66,3 +66,18 @@ def test_sss_has_no_side_card():
         result=result,
     )
     assert [card.label for card in cards([step])] == ["Angles", "Area"]
+
+
+def test_ssa_two_solutions_give_a_count_card_and_one_card_per_triangle():
+    result = geometry.triangle_from_ssa(Workspace(), a=7, b=10, angle_a_deg=40)
+    step = Step(
+        n=1,
+        tool="triangle_from_ssa",
+        arguments=json.dumps({"a": 7, "b": 10, "angle_a_deg": 40}),
+        result=result,
+    )
+    assert [(card.label, card.value) for card in cards([step])] == [
+        ("Solutions", "2"),
+        ("Triangle 1", "B 66.7° · c 10.43 · Area 33.53"),
+        ("Triangle 2", "B 113.3° · c 4.89 · Area 15.71"),
+    ]

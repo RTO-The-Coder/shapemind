@@ -31,11 +31,31 @@ def number(value: float, unit: str, texts: Texts = ENGLISH) -> str:
     return text.replace(".", texts.get("number.decimal")) + unit
 
 
+def ssa_cards(step: Step, texts: Texts) -> list[ResultCard]:
+    """triangle_from_ssa: how many solutions, then one card per triangle (B, c, area in one line)."""
+    values = step.result.values
+    count = number(values["solution_count"], "", texts)
+    result_cards = [ResultCard(label=texts.get("card.solutions"), value=count)]
+    for n, tid in enumerate(step.result.ids, start=1):
+        parts = [
+            f"B {number(values[f'{tid}.B'], '°', texts)}",
+            f"c {number(values[f'{tid}.c'], '', texts)}",
+            f"{texts.get('card.area')} {number(values[f'{tid}.area'], '', texts)}",
+        ]
+        result_cards.append(
+            ResultCard(label=texts.get("card.triangle", n=n), value=" · ".join(parts))
+        )
+    return result_cards
+
+
 def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
     """The cards for one turn: only tools that ran and succeeded, in call order, in the turn's language."""
     result_cards = []
     for step in steps:
         if not step.result.ok:
+            continue
+        if step.tool == "triangle_from_ssa":
+            result_cards.extend(ssa_cards(step, texts))
             continue
         for obj_id in step.result.ids:
             for label, names, unit in CARDS.get(step.tool, []):
