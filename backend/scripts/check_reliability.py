@@ -137,6 +137,8 @@ CASES = [
 
 DE_Q1 = "Ein Dreieck hat die Seiten 5 und 7, der eingeschlossene Winkel beträgt 60°. Berechne die fehlende Seite, die Winkel und den Flächeninhalt und zeichne den Umkreis."
 FR_Q1 = "Un triangle a deux côtés de 5 et 7, avec un angle de 60° entre eux. Calcule le côté manquant, les angles et l'aire, puis trace son cercle circonscrit."
+DE_Q5 = "Dreieck mit a = 7, b = 10 und α = 40°. Löse es."
+FR_Q5 = "Triangle avec a = 7, b = 10 et Â = 40°. Résous-le."
 
 # spec §16.7: (language, questions asked in one conversation; for the LAST one: tools, values, phrases)
 LOCALISED_CASES = [
@@ -146,6 +148,8 @@ LOCALISED_CASES = [
     ("fr", [FR_Q1], [SAS, CIRCLE], SCENARIO_1, ["6,24", "cercle circonscrit"]),
     ("fr", [FR_Q1, "Quel est le rayon du cercle circonscrit ?"], [], {}, ["3,61"]),
     ("fr", [FR_Q1, "Remplace le côté 5 par 6."], [SAS, CIRCLE], {"T2.c": 6.5574}, ["6,56"]),
+    ("de", [DE_Q5], [SSA], SCENARIO_5, ["10,43", "4,89", "zwei"]),
+    ("fr", [FR_Q5], [SSA], SCENARIO_5, ["10,43", "4,89", "deux triangles"]),
 ]
 
 

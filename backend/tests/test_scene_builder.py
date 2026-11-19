@@ -158,3 +158,27 @@ def test_question_5_scene_shares_corners_and_draws_the_construction():
     assert shapes["ray"].dashed
     assert (shapes["T1"].role, shapes["T2"].role) == ("secondary", "primary")
     assert shapes["angA"].label == "40°"
+
+
+def test_circle_in_the_same_turn_as_two_solutions_uses_the_shared_corner():
+    ws = Workspace()
+    ssa = geometry.triangle_from_ssa(ws, a=7, b=10, angle_a_deg=40)
+    circle = geometry.circumcircle(ws, triangle_id="T2")
+    steps = [
+        Step(
+            n=1,
+            tool="triangle_from_ssa",
+            arguments=json.dumps({"a": 7, "b": 10, "angle_a_deg": 40}),
+            result=ssa,
+        ),
+        Step(
+            n=2,
+            tool="circumcircle",
+            arguments=json.dumps({"triangle_id": "T2"}),
+            result=circle,
+        ),
+    ]
+    scene = build_scene(steps, ws, earlier=[])
+    shapes = {s.id: s for s in scene.objects}
+    assert shapes["K1.R"].to == "B2"  # the radius goes to T2's shared B point
+    assert "B2" in shapes

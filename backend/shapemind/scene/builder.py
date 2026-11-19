@@ -189,6 +189,7 @@ def build_scene(
     """The drawing for one turn, from what its successful steps built. earlier: steps of past turns."""
     shapes: list[Shape] = []
     named: dict[str, dict[str, Coord]] = {}  # triangle id → its named corners
+    b_point: dict[str, str] = {}  # triangle id → id of its B point, if not "<id>.B"
 
     def draw_triangle(tid: str, result, step: int) -> None:
         values = values_of(tid, result)
@@ -199,13 +200,14 @@ def build_scene(
         if step.tool == "triangle_from_ssa" and len(step.result.ids) == 2:
             first, second = step.result.ids
             values = values_of(first, step.result)
+            named[first] = corners(workspace.get(first), values)
+            named[second] = corners(
+                workspace.get(second), values_of(second, step.result)
+            )
+            b_point.update({first: "B1", second: "B2"})
             shapes.extend(
                 ambiguous_shapes(
-                    corners(workspace.get(first), values),
-                    corners(workspace.get(second), values_of(second, step.result)),
-                    values,
-                    step.n,
-                    texts=texts,
+                    named[first], named[second], values, step.n, texts=texts
                 )
             )
             continue
@@ -231,7 +233,7 @@ def build_scene(
                         obj_id,
                         center,
                         values["R"],
-                        f"{tid}.B",
+                        b_point.get(tid, f"{tid}.B"),
                         named[tid]["B"],
                         step.n,
                         texts=texts,
