@@ -5,6 +5,7 @@ from shapemind.tools.geometry import (
     triangle_from_sas,
     triangle_from_sss,
     triangle_from_ssa,
+    triangle_from_asa,
 )
 from shapemind.tools.workspace import Workspace
 
@@ -146,3 +147,32 @@ def test_ssa_no_triangle():
 def test_ssa_invalid_input():
     assert not triangle_from_ssa(Workspace(), -1, 10, 40).ok
     assert not triangle_from_ssa(Workspace(), 7, 10, 190).ok
+
+
+def test_asa_golden_values():  # spec S1.3: A = 50°, c = 10, B = 60°
+    result = triangle_from_asa(Workspace(), 50, 10, 60)
+
+    assert result.ok
+    assert result.ids == ["T1"]
+    assert result.values["T1.a"] == approx(8.15207, abs=1e-4)  # opposite the 50° angle
+    assert result.values["T1.b"] == approx(9.21605, abs=1e-4)
+    assert result.values["T1.C"] == approx(70)
+    assert result.values["T1.area"] == approx(35.2995, abs=1e-4)
+    assert result.exact == {}  # long sin expressions: decimal only
+
+
+def test_asa_invalid_input():
+    assert triangle_from_asa(Workspace(), 100, 10, 80).error_key == "asa_angle_sum"
+    assert triangle_from_asa(Workspace(), 50, 0, 60).error_key == "sides_positive"
+    assert triangle_from_asa(Workspace(), -5, 10, 60).error_key == "angle_range"
+
+
+def test_sss_345_angles():  # spec S1.1
+    result = triangle_from_sss(Workspace(), 3, 4, 5)
+
+    assert result.values["T1.A"] == approx(36.8699, abs=1e-4)
+    assert result.values["T1.B"] == approx(53.1301, abs=1e-4)
+
+
+def test_sas_right_angle():  # spec S1.2
+    assert triangle_from_sas(Workspace(), 6, 90, 8).values["T1.c"] == approx(10)

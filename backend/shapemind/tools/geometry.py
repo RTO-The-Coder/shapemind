@@ -227,6 +227,68 @@ def triangle_from_ssa(
     )
 
 
+def triangle_from_asa(
+    ws: Workspace, angle_a_deg: float, c: float, angle_b_deg: float
+) -> ToolResult:
+    """Build a triangle from angle A, the side c between A and B, and angle B (degrees)."""
+    if c <= 0:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="Sides must be greater than 0.",
+            error_key="sides_positive",
+        )
+
+    if angle_a_deg <= 0 or angle_b_deg <= 0:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="The angle must be between 0° and 180°.",
+            error_key="angle_range",
+        )
+
+    angle_a, side_c, angle_b = (Rational(str(x)) for x in (angle_a_deg, c, angle_b_deg))
+    total = angle_a + angle_b
+    if total >= 180:
+        return ToolResult(
+            ok=False,
+            summary="No such triangle",
+            error=f"A + B = {float(total):g}° — the two angles must add up to less than 180°.",
+            error_key="asa_angle_sum",
+            error_args={"total": float(total)},
+        )
+
+    triangle = Triangle(asa=(angle_a, side_c, angle_b))
+    A, B, C = triangle.vertices  # SymPy's order: A at (0,0), B at (c,0), C above
+    a, b = B.distance(C), A.distance(C)  # a opposite A, b opposite B
+    tid = ws.add("T", triangle)
+
+    triangle_values = {
+        "a": float(a),
+        "b": float(b),
+        "c": float(c),
+        "A": float(angle_a_deg),
+        "B": float(angle_b_deg),
+        "C": float(180 - total),
+        "area": float(triangle.area),
+    }
+    values = {f"{tid}.{name}": v for name, v in triangle_values.items()}
+
+    exact = {}
+    for name, expr in {"a": a, "b": b, "area": triangle.area}.items():
+        text = exact_text(expr=expr)
+        if text:
+            exact[f"{tid}.{name}"] = text
+
+    return ToolResult(
+        ok=True,
+        summary=f"Triangle {tid} created · a ≈ {triangle_values['a']:.2f}, b ≈ {triangle_values['b']:.2f}",
+        values=values,
+        exact=exact,
+        ids=[tid],
+    )
+
+
 def circumcircle(ws: Workspace, triangle_id: str) -> ToolResult:
     """The circle through all three corners of a triangle built earlier."""
     triangle = ws.get(triangle_id)
