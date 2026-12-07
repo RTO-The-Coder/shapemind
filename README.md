@@ -7,6 +7,16 @@ Python maths tools, and you get the answer, the tool calls and a drawing.
 
 > Work in progress, built as a learning project and demo.
 
+## Screenshots
+
+| Triangle and circumcircle | Two solutions (SSA) |
+|---|---|
+| [![SAS triangle with its circumcircle](docs/images/sas-circumcircle.png)](docs/images/sas-circumcircle.png) | [![Two triangles fit the data](docs/images/ssa-two-triangles.png)](docs/images/ssa-two-triangles.png) |
+
+| German | French |
+|---|---|
+| [![The answer in German](docs/images/sas-german.png)](docs/images/sas-german.png) | [![The answer in French](docs/images/sas-french.png)](docs/images/sas-french.png) |
+
 ## Developed
 
 | Feature | Details |
