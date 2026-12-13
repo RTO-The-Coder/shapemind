@@ -25,6 +25,7 @@ def test_polygon_clockwise_corners_give_positive_area():
     [
         ([[0, 0], [4, 0]], "polygon_too_few_points"),
         ([[0, 0], [1, 1], [2, 2]], "polygon_collinear"),
+        ([[0, 0], [2, 2], [2, 0], [0, 2]], "polygon_edges_cross"),
     ],
 )
 def test_polygon_errors(points, error_key):

@@ -29,9 +29,17 @@ def polygon_area(ws: Workspace, points: list[list[float]]) -> ToolResult:
             error="All corners lie on one line: there is no area.",
             error_key="polygon_collinear",
         )
+    shape = ShapelyPolygon(points)  # Shapely, so compose_shapes can use it
+    if not shape.is_valid:  # edges cross each other (a bow-tie): no single area
+        return ToolResult(
+            ok=False,
+            summary="No such polygon",
+            error="The edges cross each other: give the corners in order around the shape.",
+            error_key="polygon_edges_cross",
+        )
 
     area = abs(polygon.area)  # SymPy's area is negative for clockwise corners
-    sid = ws.add("S", ShapelyPolygon(points))  # Shapely, so compose_shapes can use it
+    sid = ws.add("S", shape)
 
     values = {f"{sid}.area": float(area), f"{sid}.perimeter": float(polygon.perimeter)}
     exact = {}
