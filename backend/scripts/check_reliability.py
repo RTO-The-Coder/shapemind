@@ -40,6 +40,7 @@ SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
 MEASURE = "circle_measure"
 SECTOR = "circle_sector"
+CHORD = "circle_chord"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -170,6 +171,24 @@ CASES = [
         [SECTOR],
         {"arc": 6.2832, "sector_area": 18.8496},
         ["6.28"],
+    ),
+    (
+        "Chord in a circle of radius 10, 6 away from the centre. How long?",
+        [CHORD],
+        {"chord": 16},
+        ["16"],
+    ),
+    (
+        "A circle has radius 5. A chord spans a 60° angle at the centre. How long is the chord?",
+        [CHORD],
+        {"chord": 5},
+        [],
+    ),
+    (
+        "A straight path crosses a circular pond of radius 13 and passes 5 from the centre. How long is the path?",
+        [CHORD],
+        {"chord": 24},
+        ["24"],
     ),
 ]
 

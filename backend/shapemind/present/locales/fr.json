@@ -12,6 +12,7 @@
         "circumcircle": "Cercle circonscrit de {triangle_id}",
         "circle_measure": "Circonférence et aire d'un cercle",
         "circle_sector": "Secteur de cercle : rayon={radius}, angle={angle_deg}°",
+        "circle_chord": "Corde d'un cercle : rayon={radius}",
         "rejected": "Appel refusé : {tool}"
     },
     "result": {
@@ -22,6 +23,7 @@
         "circumcircle": "Cercle circonscrit {id} de {triangle_id} · R ≈ {R}",
         "circle_measure": "Cercle {id} · circonférence ≈ {circumference}, aire ≈ {area}",
         "circle_sector": "Cercle {id} · arc ≈ {arc}, aire du secteur ≈ {sector_area}",
+        "circle_chord": "Corde du cercle {id} · longueur ≈ {chord}",
         "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
     },
     "error": {
@@ -33,7 +35,11 @@
         "unknown_triangle": "Aucun triangle avec l'identifiant « {triangle_id} ». Triangles existants : {triangles}",
         "circle_one_size": "Donne exactement une mesure : le rayon ou le diamètre.",
         "size_positive": "Le rayon et le diamètre doivent être supérieurs à 0.",
-        "sector_angle_range": "L'angle doit être supérieur à 0° et au plus 360°."
+        "sector_angle_range": "L'angle doit être supérieur à 0° et au plus 360°.",
+        "chord_one_input": "Donne exactement une valeur : la distance au centre ou l'angle au centre.",
+        "distance_negative": "La distance au centre ne peut pas être négative.",
+        "chord_misses": "La droite est à {d} du centre, le rayon n'est que {r} : elle ne coupe pas le cercle (ou le touche seulement).",
+        "chord_angle_range": "L'angle doit être supérieur à 0° et inférieur à 360°."
     },
     "card": {
         "side_c": "Côté c",

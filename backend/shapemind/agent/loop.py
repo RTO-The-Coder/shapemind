@@ -107,6 +107,8 @@ def circle_measure(
 ) -> ToolResult:
     """Circumference and area of a whole circle, from its radius or its diameter.
     Give exactly one of the two, the one named in the question. Do not convert it.
+    Only for a circle whose radius or diameter is given in the question. Not for a
+    triangle's circumcircle: circumcircle already returns that circle's radius and centre.
 
     Args:
         radius: Radius of the circle
@@ -127,6 +129,30 @@ def circle_sector(
         angle_deg: Centre angle of the sector in degrees, as given in the question
     """
     return circles.circle_sector(ctx.deps.workspace, radius=radius, angle_deg=angle_deg)
+
+
+@agent.tool
+def circle_chord(
+    ctx: RunContext[Workspace],
+    radius: float,
+    distance_from_centre: float | None = None,
+    central_angle_deg: float | None = None,
+) -> ToolResult:
+    """Length of a chord (a straight line joining two points of a circle).
+    Give exactly one of: the chord's distance from the centre, or the centre
+    angle it spans. Do not calculate the other one yourself.
+
+    Args:
+        radius: Radius of the circle
+        distance_from_centre: Shortest distance from the centre to the chord
+        central_angle_deg: Angle at the centre spanned by the chord, in degrees
+    """
+    return circles.circle_chord(
+        ctx.deps.workspace,
+        radius=radius,
+        distance_from_centre=distance_from_centre,
+        central_angle_deg=central_angle_deg,
+    )
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
