@@ -24,7 +24,7 @@ from shapemind.agent.conversation import Conversation
 from shapemind.agent.language import in_language
 from shapemind.agent.models import AgentRun, Step, REJECTED
 from shapemind.agent.prompts import system_prompt
-from shapemind.tools import geometry
+from shapemind.tools import circles, geometry
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
 
@@ -97,6 +97,22 @@ def circumcircle(ctx: RunContext[Workspace], triangle_id: str) -> ToolResult:
         triangle_id: Id of a triangle, e.g. T1
     """
     return geometry.circumcircle(ctx.deps.workspace, triangle_id=triangle_id)
+
+
+@agent.tool
+def circle_measure(
+    ctx: RunContext[Workspace],
+    radius: float | None = None,
+    diameter: float | None = None,
+) -> ToolResult:
+    """Circumference and area of a whole circle, from its radius or its diameter.
+    Give exactly one of the two, the one named in the question. Do not convert it.
+
+    Args:
+        radius: Radius of the circle
+        diameter: Diameter of the circle
+    """
+    return circles.circle_measure(ctx.deps.workspace, radius=radius, diameter=diameter)
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:

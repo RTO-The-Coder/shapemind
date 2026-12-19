@@ -10,6 +10,7 @@
         "triangle_from_sss": "Dreieck aus 3 Seiten: a={a}; b={b}; c={c}",
         "triangle_from_ssa": "Dreieck aus 2 Seiten + Gegenwinkel: a={a}; b={b}; A={angle_a_deg}°",
         "circumcircle": "Umkreis von {triangle_id}",
+        "circle_measure": "Umfang und Fläche eines Kreises",
         "rejected": "Abgelehnter Aufruf: {tool}"
     },
     "result": {
@@ -18,6 +19,7 @@
         "triangle_from_ssa": "Dreieck {id} erstellt · c ≈ {c}",
         "triangle_from_ssa_two": "2 Dreiecke {ids} · c ≈ {c}",
         "circumcircle": "Umkreis {id} von {triangle_id} · R ≈ {R}",
+        "circle_measure": "Kreis {id} · Umfang ≈ {circumference}, Flächeninhalt ≈ {area}",
         "rejected": "Der Aufruf passte nicht zum Tool; Qwen sollte es erneut versuchen."
     },
     "error": {
@@ -26,7 +28,9 @@
         "sss_too_short": "{s1} + {s2} {sign} {longest}: Die beiden kürzeren Seiten müssen zusammen länger sein als die längste.",
         "ssa_a_too_short": "a = {a} ist zu kurz: a muss mindestens b·sin A ≈ {height} sein, um die dritte Seite zu erreichen.",
         "ssa_angle_not_acute": "Der Winkel A = {angle_a}° ist nicht spitz, daher muss a länger sein als b = {b}.",
-        "unknown_triangle": "Kein Dreieck mit der ID „{triangle_id}“. Vorhandene Dreiecke: {triangles}"
+        "unknown_triangle": "Kein Dreieck mit der ID „{triangle_id}“. Vorhandene Dreiecke: {triangles}",
+        "circle_one_size": "Gib genau eine Größe an: den Radius oder den Durchmesser.",
+        "size_positive": "Radius und Durchmesser müssen größer als 0 sein."
     },
     "card": {
         "side_c": "Seite c",

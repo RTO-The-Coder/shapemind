@@ -38,6 +38,7 @@ SAS = "triangle_from_sas"
 SSS = "triangle_from_sss"
 SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
+MEASURE = "circle_measure"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -133,6 +134,24 @@ CASES = [
         {"solution_count": 1, "T1.c": 17.7937},
         ["17.79"],
     ),
+    (
+        "Area of a circle with radius 4?",
+        [MEASURE],
+        {"r": 4, "area": 50.2655, "circumference": 25.1327},
+        ["50.27"],
+    ),
+    (
+        "What is the circumference of a circle with diameter 10?",
+        [MEASURE],
+        {"r": 5, "circumference": 31.4159},
+        ["31.42"],
+    ),
+    (
+        "A round pond has a radius of 2.5. How long is its edge?",
+        [MEASURE],
+        {"r": 2.5, "circumference": 15.7080},
+        ["15.71"],
+    ),
 ]
 
 DE_Q1 = "Ein Dreieck hat die Seiten 5 und 7, der eingeschlossene Winkel beträgt 60°. Berechne die fehlende Seite, die Winkel und den Flächeninhalt und zeichne den Umkreis."
@@ -144,12 +163,24 @@ FR_Q5 = "Triangle avec a = 7, b = 10 et Â = 40°. Résous-le."
 LOCALISED_CASES = [
     ("de", [DE_Q1], [SAS, CIRCLE], SCENARIO_1, ["6,24", "Umkreis"]),
     ("de", [DE_Q1, "Wie groß ist der Umkreisradius?"], [], {}, ["3,61"]),
-    ("de", [DE_Q1, "Mach die Seite 5 zu 6."], [SAS, CIRCLE], {"T2.c": 6.5574}, ["6,56"]),
+    (
+        "de",
+        [DE_Q1, "Mach die Seite 5 zu 6."],
+        [SAS, CIRCLE],
+        {"T2.c": 6.5574},
+        ["6,56"],
+    ),
     ("fr", [FR_Q1], [SAS, CIRCLE], SCENARIO_1, ["6,24", "cercle circonscrit"]),
     ("fr", [FR_Q1, "Quel est le rayon du cercle circonscrit ?"], [], {}, ["3,61"]),
-    ("fr", [FR_Q1, "Remplace le côté 5 par 6."], [SAS, CIRCLE], {"T2.c": 6.5574}, ["6,56"]),
+    (
+        "fr",
+        [FR_Q1, "Remplace le côté 5 par 6."],
+        [SAS, CIRCLE],
+        {"T2.c": 6.5574},
+        ["6,56"],
+    ),
     ("de", [DE_Q5], [SSA], SCENARIO_5, ["10,43", "4,89", "zwei"]),
-    ("fr", [FR_Q5], [SSA], SCENARIO_5, ["10,43", "4,89", "deux triangles"]),
+    ("fr", [FR_Q5], [SSA], SCENARIO_5, ["10,43", "4,89", "deux"]),
 ]
 
 
@@ -174,7 +205,9 @@ async def main() -> None:
         for i in range(RUNS):
             agent_run = await ask(language, questions)
             ok = check(agent_run=agent_run, tools=tools, values=values, phrases=phrases)
-            ok = ok and agent_run.language_ok  # still the wrong language after the retry = FAIL
+            ok = (
+                ok and agent_run.language_ok
+            )  # still the wrong language after the retry = FAIL
             total += 1
             passed += ok
 

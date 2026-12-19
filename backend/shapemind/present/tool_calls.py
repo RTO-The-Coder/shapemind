@@ -4,10 +4,10 @@ from shapemind.agent.models import REJECTED, Step
 from shapemind.present.cards import ENGLISH, number
 from shapemind.present.texts import Texts
 from shapemind.present.types import ToolCall
-from shapemind.tools import geometry
+from shapemind.tools import circles, geometry
 
 
-TOOL_MODULES = [geometry]  # each module declares its LIBRARY once
+TOOL_MODULES = [geometry, circles]  # each module declares its LIBRARY once
 
 
 def library_of(tool: str) -> str:
@@ -33,10 +33,14 @@ def tool_call(step: Step, texts: Texts = ENGLISH) -> ToolCall:
             n=step.n,
             library="llm",
             display=texts.get("tool.rejected", tool=step.tool),
-            result=texts.get("result.rejected"),  # Pydantic AI's message stays in AgentRun.steps
+            result=texts.get(
+                "result.rejected"
+            ),  # Pydantic AI's message stays in AgentRun.steps
         )
 
-    args = {name: plain(value, texts) for name, value in json.loads(step.arguments).items()}
+    args = {
+        name: plain(value, texts) for name, value in json.loads(step.arguments).items()
+    }
     display = texts.get(f"tool.{step.tool}", **args)
     return ToolCall(
         n=step.n,
@@ -50,13 +54,21 @@ def result_line(step: Step, args: dict, texts: Texts) -> str:
     """The card's result line, built from the tool's ids and values (not its English summary)."""
     result = step.result
     if not result.ok:
-        if result.error_key:  # the tool's error, in the language; Qwen read the English one
-            args = {name: plain(value, texts) for name, value in result.error_args.items()}
+        if (
+            result.error_key
+        ):  # the tool's error, in the language; Qwen read the English one
+            args = {
+                name: plain(value, texts) for name, value in result.error_args.items()
+            }
             return texts.get(f"error.{result.error_key}", **args)
         return result.error or ""
     if step.tool == "triangle_from_ssa" and len(result.ids) == 2:
-        sides = " / ".join(number(result.values[f"{i}.c"], "", texts) for i in result.ids)
-        return texts.get("result.triangle_from_ssa_two", ids=", ".join(result.ids), c=sides)
+        sides = " / ".join(
+            number(result.values[f"{i}.c"], "", texts) for i in result.ids
+        )
+        return texts.get(
+            "result.triangle_from_ssa_two", ids=", ".join(result.ids), c=sides
+        )
     obj_id = result.ids[0]
     values = {  # "T1.c" → "c": "6,24"
         key.split(".")[1]: number(value, "", texts)

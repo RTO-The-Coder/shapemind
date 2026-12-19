@@ -10,6 +10,7 @@
         "triangle_from_sss": "Triangle à partir de 3 côtés : a={a} ; b={b} ; c={c}",
         "triangle_from_ssa": "Triangle à partir de 2 côtés + angle opposé : a={a} ; b={b} ; A={angle_a_deg}°",
         "circumcircle": "Cercle circonscrit de {triangle_id}",
+        "circle_measure": "Circonférence et aire d'un cercle",
         "rejected": "Appel refusé : {tool}"
     },
     "result": {
@@ -18,6 +19,7 @@
         "triangle_from_ssa": "Triangle {id} créé · c ≈ {c}",
         "triangle_from_ssa_two": "2 triangles {ids} · c ≈ {c}",
         "circumcircle": "Cercle circonscrit {id} de {triangle_id} · R ≈ {R}",
+        "circle_measure": "Cercle {id} · circonférence ≈ {circumference}, aire ≈ {area}",
         "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
     },
     "error": {
@@ -26,7 +28,9 @@
         "sss_too_short": "{s1} + {s2} {sign} {longest} : la somme des deux plus petits côtés doit dépasser le plus grand.",
         "ssa_a_too_short": "a = {a} est trop court : il doit valoir au moins b·sin A ≈ {height} pour atteindre le troisième côté.",
         "ssa_angle_not_acute": "L'angle A = {angle_a}° n'est pas aigu, donc a doit être plus long que b = {b}.",
-        "unknown_triangle": "Aucun triangle avec l'identifiant « {triangle_id} ». Triangles existants : {triangles}"
+        "unknown_triangle": "Aucun triangle avec l'identifiant « {triangle_id} ». Triangles existants : {triangles}",
+        "circle_one_size": "Donne exactement une mesure : le rayon ou le diamètre.",
+        "size_positive": "Le rayon et le diamètre doivent être supérieurs à 0."
     },
     "card": {
         "side_c": "Côté c",

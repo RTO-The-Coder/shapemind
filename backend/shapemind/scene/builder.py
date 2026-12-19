@@ -215,7 +215,7 @@ def build_scene(
             obj = workspace.get(obj_id)
             if isinstance(obj, Triangle):
                 draw_triangle(obj_id, step.result, step.n)
-            elif isinstance(obj, Circle):
+            elif isinstance(obj, Circle) and step.tool == "circumcircle":
                 tid = json.loads(step.arguments)["triangle_id"]
                 if (
                     tid not in named

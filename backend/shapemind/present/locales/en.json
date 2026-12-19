@@ -10,6 +10,7 @@
         "triangle_from_sss": "Triangle from 3 sides: a={a}, b={b}, c={c}",
         "triangle_from_ssa": "Triangle from 2 sides + opposite angle: a={a}, b={b}, A={angle_a_deg}°",
         "circumcircle": "Circumcircle of {triangle_id}",
+        "circle_measure": "Circumference and area of a circle",
         "rejected": "Rejected call: {tool}"
     },
     "result": {
@@ -18,6 +19,7 @@
         "triangle_from_ssa": "Triangle {id} created · c ≈ {c}",
         "triangle_from_ssa_two": "2 triangles {ids} · c ≈ {c}",
         "circumcircle": "Circumcircle {id} of {triangle_id} · R ≈ {R}",
+        "circle_measure": "Circle {id} · circumference ≈ {circumference}, area ≈ {area}",
         "rejected": "The call did not fit the tool; Qwen was asked to try again."
     },
     "error": {
@@ -26,7 +28,9 @@
         "sss_too_short": "{s1} + {s2} {sign} {longest}: the two shorter sides must add up to more than the longest.",
         "ssa_a_too_short": "a = {a} is too short: it must be at least b·sin A ≈ {height} to reach the third side.",
         "ssa_angle_not_acute": "Angle A = {angle_a}° is not acute, so side a must be longer than b = {b}.",
-        "unknown_triangle": "No triangle with id '{triangle_id}'. Existing triangles: {triangles}"
+        "unknown_triangle": "No triangle with id '{triangle_id}'. Existing triangles: {triangles}",
+        "circle_one_size": "Give exactly one size: the radius or the diameter.",
+        "size_positive": "Radius and diameter must be greater than 0."
     },
     "card": {
         "side_c": "Side c",
