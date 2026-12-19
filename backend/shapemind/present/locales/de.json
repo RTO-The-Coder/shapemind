@@ -11,6 +11,7 @@
         "triangle_from_ssa": "Dreieck aus 2 Seiten + Gegenwinkel: a={a}; b={b}; A={angle_a_deg}°",
         "circumcircle": "Umkreis von {triangle_id}",
         "circle_measure": "Umfang und Fläche eines Kreises",
+        "circle_sector": "Kreisausschnitt: Radius={radius}, Winkel={angle_deg}°",
         "rejected": "Abgelehnter Aufruf: {tool}"
     },
     "result": {
@@ -20,6 +21,7 @@
         "triangle_from_ssa_two": "2 Dreiecke {ids} · c ≈ {c}",
         "circumcircle": "Umkreis {id} von {triangle_id} · R ≈ {R}",
         "circle_measure": "Kreis {id} · Umfang ≈ {circumference}, Flächeninhalt ≈ {area}",
+        "circle_sector": "Kreis {id} · Bogenlänge ≈ {arc}, Sektorfläche ≈ {sector_area}",
         "rejected": "Der Aufruf passte nicht zum Tool; Qwen sollte es erneut versuchen."
     },
     "error": {
@@ -30,7 +32,8 @@
         "ssa_angle_not_acute": "Der Winkel A = {angle_a}° ist nicht spitz, daher muss a länger sein als b = {b}.",
         "unknown_triangle": "Kein Dreieck mit der ID „{triangle_id}“. Vorhandene Dreiecke: {triangles}",
         "circle_one_size": "Gib genau eine Größe an: den Radius oder den Durchmesser.",
-        "size_positive": "Radius und Durchmesser müssen größer als 0 sein."
+        "size_positive": "Radius und Durchmesser müssen größer als 0 sein.",
+        "sector_angle_range": "Der Winkel muss größer als 0° und höchstens 360° sein."
     },
     "card": {
         "side_c": "Seite c",

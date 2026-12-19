@@ -115,6 +115,20 @@ def circle_measure(
     return circles.circle_measure(ctx.deps.workspace, radius=radius, diameter=diameter)
 
 
+@agent.tool
+def circle_sector(
+    ctx: RunContext[Workspace], radius: float, angle_deg: float
+) -> ToolResult:
+    """Arc length and area of a sector (a slice of a circle, like a pizza slice),
+    from the circle's radius and the angle at its centre.
+
+    Args:
+        radius: Radius of the circle
+        angle_deg: Centre angle of the sector in degrees, as given in the question
+    """
+    return circles.circle_sector(ctx.deps.workspace, radius=radius, angle_deg=angle_deg)
+
+
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
     """One Step per tool call: what the model asked for, paired with what our tool returned."""
     calls: dict[str, ToolCallPart] = {}  # tool_call_id → the model's request

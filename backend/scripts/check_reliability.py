@@ -39,6 +39,7 @@ SSS = "triangle_from_sss"
 SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
 MEASURE = "circle_measure"
+SECTOR = "circle_sector"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -151,6 +152,24 @@ CASES = [
         [MEASURE],
         {"r": 2.5, "circumference": 15.7080},
         ["15.71"],
+    ),
+    (
+        "Arc length for a 90° angle in a circle with radius 10?",
+        [SECTOR],
+        {"arc": 15.7080, "sector_area": 78.5398},
+        ["15.71"],
+    ),
+    (
+        "A pizza has a radius of 12 and is cut so each slice has a 45° angle at the centre. What is the area of one slice?",
+        [SECTOR],
+        {"sector_area": 56.5487, "arc": 9.4248},
+        ["56.55"],
+    ),
+    (
+        "What is the length of the curved edge of a sector with radius 6 and a 60° angle?",
+        [SECTOR],
+        {"arc": 6.2832, "sector_area": 18.8496},
+        ["6.28"],
     ),
 ]
 
