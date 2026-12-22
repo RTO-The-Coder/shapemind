@@ -42,6 +42,7 @@ MEASURE = "circle_measure"
 SECTOR = "circle_sector"
 CHORD = "circle_chord"
 POLYGON = "polygon_area"
+BOX = "shape_box"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -208,6 +209,24 @@ CASES = [
         [POLYGON],
         {"area": 20},
         ["20"],
+    ),
+    (
+        "What is the area of a rectangle 8 wide and 5 high?",
+        [BOX],
+        {"area": 40},
+        ["40"],
+    ),
+    (
+        "A room is 4.5 metres by 3 metres. How much floor does it have?",
+        [BOX],
+        {"area": 13.5},
+        ["13.5"],
+    ),
+    (
+        "A poster has width 12 and height 7. What area does it cover?",
+        [BOX],
+        {"area": 84},
+        ["84"],
     ),
 ]
 

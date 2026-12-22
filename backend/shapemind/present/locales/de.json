@@ -14,6 +14,7 @@
         "circle_sector": "Kreisausschnitt: Radius={radius}, Winkel={angle_deg}°",
         "circle_chord": "Sehne eines Kreises: Radius={radius}",
         "polygon_area": "Fläche und Umfang eines Vielecks aus seinen Eckpunkten",
+        "shape_box": "Rechteck: Breite={width}, Höhe={height}",
         "rejected": "Abgelehnter Aufruf: {tool}"
     },
     "result": {
@@ -26,6 +27,7 @@
         "circle_sector": "Kreis {id} · Bogenlänge ≈ {arc}, Sektorfläche ≈ {sector_area}",
         "circle_chord": "Sehne in Kreis {id} · Länge ≈ {chord}",
         "polygon_area": "Vieleck {id} · Fläche ≈ {area}, Umfang ≈ {perimeter}",
+        "shape_box": "Rechteck {id} · Fläche ≈ {area}",
         "rejected": "Der Aufruf passte nicht zum Tool; Qwen sollte es erneut versuchen."
     },
     "error": {
@@ -44,7 +46,8 @@
         "chord_angle_range": "Der Winkel muss größer als 0° und kleiner als 360° sein.",
         "polygon_too_few_points": "Ein Vieleck braucht mindestens 3 Eckpunkte, angegeben sind {count}.",
         "polygon_collinear": "Alle Eckpunkte liegen auf einer Geraden: es gibt keine Fläche.",
-        "polygon_edges_cross": "Die Kanten kreuzen sich: Gib die Eckpunkte der Reihe nach um die Form herum an."
+        "polygon_edges_cross": "Die Kanten kreuzen sich: Gib die Eckpunkte der Reihe nach um die Form herum an.",
+        "sizes_positive": "Alle Maße müssen größer als 0 sein."
     },
     "card": {
         "side_c": "Seite c",

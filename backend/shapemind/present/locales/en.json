@@ -14,6 +14,7 @@
         "circle_sector": "Sector of a circle: radius={radius}, angle={angle_deg}°",
         "circle_chord": "Chord of a circle: radius={radius}",
         "polygon_area": "Area and perimeter of a polygon from its corners",
+        "shape_box": "Rectangle: width={width}, height={height}",
         "rejected": "Rejected call: {tool}"
     },
     "result": {
@@ -26,6 +27,7 @@
         "circle_sector": "Circle {id} · arc ≈ {arc}, sector area ≈ {sector_area}",
         "circle_chord": "Chord in circle {id} · length ≈ {chord}",
         "polygon_area": "Polygon {id} · area ≈ {area}, perimeter ≈ {perimeter}",
+        "shape_box": "Rectangle {id} · area ≈ {area}",
         "rejected": "The call did not fit the tool; Qwen was asked to try again."
     },
     "error": {
@@ -44,7 +46,8 @@
         "chord_angle_range": "The angle must be more than 0° and less than 360°.",
         "polygon_too_few_points": "A polygon needs at least 3 corners, got {count}.",
         "polygon_collinear": "All corners lie on one line: there is no area.",
-        "polygon_edges_cross": "The edges cross each other: give the corners in order around the shape."
+        "polygon_edges_cross": "The edges cross each other: give the corners in order around the shape.",
+        "sizes_positive": "All sizes must be greater than 0."
     },
     "card": {
         "side_c": "Side c",

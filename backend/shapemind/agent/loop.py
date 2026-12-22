@@ -167,6 +167,25 @@ def polygon_area(ctx: RunContext[Workspace], points: list[list[float]]) -> ToolR
     return shapes.polygon_area(ctx.deps.workspace, points=points)
 
 
+@agent.tool
+def shape_box(
+    ctx: RunContext[Workspace], width: float, height: float, x: float = 0, y: float = 0
+) -> ToolResult:
+    """A rectangle from its width and height, such as a wall, a door or a floor.
+    Returns its area. Use this when sizes are given; when corner points are given,
+    use polygon_area instead.
+
+    Args:
+        width: Horizontal size of the rectangle
+        height: Vertical size of the rectangle
+        x: Position of the lower-left corner, only if the question gives one
+        y: Position of the lower-left corner, only if the question gives one
+    """
+    return shapes.shape_box(
+        ctx.deps.workspace, width=width, height=height, x=x, y=y
+    )
+
+
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
     """One Step per tool call: what the model asked for, paired with what our tool returned."""
     calls: dict[str, ToolCallPart] = {}  # tool_call_id → the model's request

@@ -14,6 +14,7 @@
         "circle_sector": "Secteur de cercle : rayon={radius}, angle={angle_deg}°",
         "circle_chord": "Corde d'un cercle : rayon={radius}",
         "polygon_area": "Aire et périmètre d'un polygone à partir de ses sommets",
+        "shape_box": "Rectangle : largeur={width}, hauteur={height}",
         "rejected": "Appel refusé : {tool}"
     },
     "result": {
@@ -26,6 +27,7 @@
         "circle_sector": "Cercle {id} · arc ≈ {arc}, aire du secteur ≈ {sector_area}",
         "circle_chord": "Corde du cercle {id} · longueur ≈ {chord}",
         "polygon_area": "Polygone {id} · aire ≈ {area}, périmètre ≈ {perimeter}",
+        "shape_box": "Rectangle {id} · aire ≈ {area}",
         "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
     },
     "error": {
@@ -44,7 +46,8 @@
         "chord_angle_range": "L'angle doit être supérieur à 0° et inférieur à 360°.",
         "polygon_too_few_points": "Un polygone a besoin d'au moins 3 sommets, {count} donné(s).",
         "polygon_collinear": "Tous les sommets sont alignés : il n'y a pas d'aire.",
-        "polygon_edges_cross": "Les côtés se croisent : donne les sommets dans l'ordre autour de la forme."
+        "polygon_edges_cross": "Les côtés se croisent : donne les sommets dans l'ordre autour de la forme.",
+        "sizes_positive": "Toutes les dimensions doivent être supérieures à 0."
     },
     "card": {
         "side_c": "Côté c",
