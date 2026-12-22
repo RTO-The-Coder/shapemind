@@ -15,6 +15,7 @@
         "circle_chord": "Chord of a circle: radius={radius}",
         "polygon_area": "Area and perimeter of a polygon from its corners",
         "shape_box": "Rectangle: width={width}, height={height}",
+        "compose_shapes": "Combine shapes",
         "rejected": "Rejected call: {tool}"
     },
     "result": {
@@ -28,6 +29,7 @@
         "circle_chord": "Chord in circle {id} · length ≈ {chord}",
         "polygon_area": "Polygon {id} · area ≈ {area}, perimeter ≈ {perimeter}",
         "shape_box": "Rectangle {id} · area ≈ {area}",
+        "compose_shapes": "Shape {id} · area ≈ {area}",
         "rejected": "The call did not fit the tool; Qwen was asked to try again."
     },
     "error": {
@@ -47,7 +49,11 @@
         "polygon_too_few_points": "A polygon needs at least 3 corners, got {count}.",
         "polygon_collinear": "All corners lie on one line: there is no area.",
         "polygon_edges_cross": "The edges cross each other: give the corners in order around the shape.",
-        "sizes_positive": "All sizes must be greater than 0."
+        "sizes_positive": "All sizes must be greater than 0.",
+        "unknown_shape": "No shape with id '{shape_id}'. Existing shapes: {shapes}",
+        "compose_bad_op": "Unknown operation '{op}': use add or subtract.",
+        "compose_nothing_to_add": "At least one part must be added.",
+        "compose_empty": "The subtracted parts cover everything: nothing is left."
     },
     "card": {
         "side_c": "Side c",

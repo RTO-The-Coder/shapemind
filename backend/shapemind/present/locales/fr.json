@@ -15,6 +15,7 @@
         "circle_chord": "Corde d'un cercle : rayon={radius}",
         "polygon_area": "Aire et périmètre d'un polygone à partir de ses sommets",
         "shape_box": "Rectangle : largeur={width}, hauteur={height}",
+        "compose_shapes": "Combiner des formes",
         "rejected": "Appel refusé : {tool}"
     },
     "result": {
@@ -28,6 +29,7 @@
         "circle_chord": "Corde du cercle {id} · longueur ≈ {chord}",
         "polygon_area": "Polygone {id} · aire ≈ {area}, périmètre ≈ {perimeter}",
         "shape_box": "Rectangle {id} · aire ≈ {area}",
+        "compose_shapes": "Forme {id} · aire ≈ {area}",
         "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
     },
     "error": {
@@ -47,7 +49,11 @@
         "polygon_too_few_points": "Un polygone a besoin d'au moins 3 sommets, {count} donné(s).",
         "polygon_collinear": "Tous les sommets sont alignés : il n'y a pas d'aire.",
         "polygon_edges_cross": "Les côtés se croisent : donne les sommets dans l'ordre autour de la forme.",
-        "sizes_positive": "Toutes les dimensions doivent être supérieures à 0."
+        "sizes_positive": "Toutes les dimensions doivent être supérieures à 0.",
+        "unknown_shape": "Aucune forme avec l'identifiant '{shape_id}'. Formes existantes : {shapes}",
+        "compose_bad_op": "Opération inconnue '{op}' : utilise add ou subtract.",
+        "compose_nothing_to_add": "Au moins une partie doit être ajoutée.",
+        "compose_empty": "Les parties soustraites couvrent tout : il ne reste rien."
     },
     "card": {
         "side_c": "Côté c",

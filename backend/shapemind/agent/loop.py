@@ -1,4 +1,5 @@
 import time
+from typing import Literal, TypedDict
 
 from pydantic_ai import Agent, ModelRetry, RunContext, capture_run_messages
 from pydantic_ai.exceptions import (
@@ -24,6 +25,7 @@ from shapemind.agent.conversation import Conversation
 from shapemind.agent.language import in_language
 from shapemind.agent.models import AgentRun, Step, REJECTED
 from shapemind.agent.prompts import system_prompt
+from shapemind.agent.router import groups_of, only, route, tools_for
 from shapemind.tools import circles, geometry, shapes
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
@@ -178,12 +180,28 @@ def shape_box(
     Args:
         width: Horizontal size of the rectangle
         height: Vertical size of the rectangle
-        x: Position of the lower-left corner, only if the question gives one
-        y: Position of the lower-left corner, only if the question gives one
+        x: Left edge. When combining several shapes, set it so separate parts do not overlap
+        y: Bottom edge. Same rule as x
     """
-    return shapes.shape_box(
-        ctx.deps.workspace, width=width, height=height, x=x, y=y
-    )
+    return shapes.shape_box(ctx.deps.workspace, width=width, height=height, x=x, y=y)
+
+
+class Part(TypedDict):
+    shape_id: str
+    op: Literal["add", "subtract"]
+
+
+@agent.tool
+def compose_shapes(ctx: RunContext[Workspace], parts: list[Part]) -> ToolResult:
+    """Area of a shape made of other shapes, such as a wall minus its windows.
+    First make every part with shape_box or polygon_area, one call for each part,
+    even if two are the same size. Parts must not overlap each other. Then call
+    this with their ids.
+
+    Args:
+        parts: Each shape id with "add" or "subtract", e.g. [{"shape_id": "S1", "op": "add"}]
+    """
+    return shapes.compose_shapes(ctx.deps.workspace, parts=parts)
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
@@ -236,6 +254,11 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
         question=question, model=MODEL, answer="Stopped: too many steps."
     )
 
+    try:  # before the capture below: it only records the first run inside it
+        names = tools_for(set(await route(question, model)) | conversation.groups)
+    except (ModelAPIError, UnexpectedModelBehavior):
+        names = set()  # router failed: offer all tools
+
     with capture_run_messages() as messages:  # kept even when the run is cut off
         try:
             result = await agent.run(
@@ -244,6 +267,7 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
                 deps=conversation,
                 model_settings={"temperature": 0},
                 usage_limits=UsageLimits(request_limit=MAX_TURNS),
+                capabilities=[only(names)],
             )
             agent_run.status = "answered"
             agent_run.answer = result.output
@@ -256,6 +280,7 @@ async def run(question: str, conversation: Conversation | None = None) -> AgentR
             agent_run.answer = f"Could not get a reply from the model: {e}"
 
     agent_run.steps = steps_from(messages=messages[earlier:])
+    conversation.groups |= groups_of([step.tool for step in agent_run.steps])
     agent_run.duration_ms = round((time.perf_counter() - started) * 1000)
     responses = [m for m in messages[earlier:] if isinstance(m, ModelResponse)]
     inputs = [r.usage.input_tokens for r in responses]

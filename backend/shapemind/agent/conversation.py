@@ -17,3 +17,4 @@ class Conversation:
     runs: list[AgentRun] = field(default_factory=list)
     turns: list[Turn] = field(default_factory=list)
     language: Language = "en"
+    groups: set[str] = field(default_factory=set)  # tool groups used so far

@@ -1,4 +1,5 @@
 import asyncio
+import sys
 
 from shapemind.agent.conversation import Conversation
 from shapemind.agent.loop import run
@@ -43,6 +44,7 @@ SECTOR = "circle_sector"
 CHORD = "circle_chord"
 POLYGON = "polygon_area"
 BOX = "shape_box"
+COMPOSE = "compose_shapes"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -228,6 +230,24 @@ CASES = [
         {"area": 84},
         ["84"],
     ),
+    (
+        "A wall is 10 wide and 8 high and has a door 2 wide and 3 high. What area needs paint?",
+        [BOX, BOX, COMPOSE],
+        {"area": 74},
+        ["74"],
+    ),
+    (
+        "A wall 10 by 8 has two windows, each 2 by 2. What is the wall area without the windows?",
+        [BOX, BOX, BOX, COMPOSE],
+        {"area": 72},
+        ["72"],
+    ),
+    (
+        "A patio is a 6 by 4 rectangle with a separate 3 by 2 rectangle beside it. What is the total area?",
+        [BOX, BOX, COMPOSE],
+        {"area": 30},
+        ["30"],
+    ),
 ]
 
 DE_Q1 = "Ein Dreieck hat die Seiten 5 und 7, der eingeschlossene Winkel beträgt 60°. Berechne die fehlende Seite, die Winkel und den Flächeninhalt und zeichne den Umkreis."
@@ -275,7 +295,11 @@ async def main() -> None:
         for question, tools, values, phrases in CASES
     ]
     passed = total = 0
-    for language, questions, tools, values, phrases in english + LOCALISED_CASES:
+    cases = english + LOCALISED_CASES
+    only = set(sys.argv[1:])  # tool names, e.g. compose_shapes; none = all questions
+    if only:
+        cases = [case for case in cases if only & set(case[2])]  # case[2] = tools
+    for language, questions, tools, values, phrases in cases:
         print("\n" + "=" * 80)
         print(f"[{language}] QUESTION:", " → ".join(questions))
         for i in range(RUNS):
