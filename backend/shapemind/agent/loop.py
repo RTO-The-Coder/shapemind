@@ -24,7 +24,7 @@ from shapemind.agent.conversation import Conversation
 from shapemind.agent.language import in_language
 from shapemind.agent.models import AgentRun, Step, REJECTED
 from shapemind.agent.prompts import system_prompt
-from shapemind.tools import circles, geometry
+from shapemind.tools import circles, geometry, shapes
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
 
@@ -153,6 +153,18 @@ def circle_chord(
         distance_from_centre=distance_from_centre,
         central_angle_deg=central_angle_deg,
     )
+
+
+@agent.tool
+def polygon_area(ctx: RunContext[Workspace], points: list[list[float]]) -> ToolResult:
+    """Exact area and perimeter of a polygon (triangle, rectangle, any straight-sided
+    shape) from its corners. List the corners in order around the shape, as
+    [x, y] pairs, e.g. [[0, 0], [4, 0], [4, 3]]. Copy the numbers from the question.
+
+    Args:
+        points: Corners of the polygon as [x, y] pairs, in order around the shape
+    """
+    return shapes.polygon_area(ctx.deps.workspace, points=points)
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:

@@ -41,6 +41,7 @@ CIRCLE = "circumcircle"
 MEASURE = "circle_measure"
 SECTOR = "circle_sector"
 CHORD = "circle_chord"
+POLYGON = "polygon_area"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -189,6 +190,24 @@ CASES = [
         [CHORD],
         {"chord": 24},
         ["24"],
+    ),
+    (
+        "Area of the triangle with corners (0,0), (4,0) and (4,3)?",
+        [POLYGON],
+        {"area": 6, "perimeter": 12},
+        ["6"],
+    ),
+    (
+        "A rectangular garden has corners (0,0), (8,0), (8,5) and (0,5). What is its area?",
+        [POLYGON],
+        {"area": 40, "perimeter": 26},
+        ["40"],
+    ),
+    (
+        "A field has corners at (0,0), (6,0), (6,4) and (2,4), in that order. How much ground does it cover?",
+        [POLYGON],
+        {"area": 20},
+        ["20"],
     ),
 ]
 

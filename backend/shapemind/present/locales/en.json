@@ -13,6 +13,7 @@
         "circle_measure": "Circumference and area of a circle",
         "circle_sector": "Sector of a circle: radius={radius}, angle={angle_deg}°",
         "circle_chord": "Chord of a circle: radius={radius}",
+        "polygon_area": "Area and perimeter of a polygon from its corners",
         "rejected": "Rejected call: {tool}"
     },
     "result": {
@@ -24,6 +25,7 @@
         "circle_measure": "Circle {id} · circumference ≈ {circumference}, area ≈ {area}",
         "circle_sector": "Circle {id} · arc ≈ {arc}, sector area ≈ {sector_area}",
         "circle_chord": "Chord in circle {id} · length ≈ {chord}",
+        "polygon_area": "Polygon {id} · area ≈ {area}, perimeter ≈ {perimeter}",
         "rejected": "The call did not fit the tool; Qwen was asked to try again."
     },
     "error": {
@@ -39,7 +41,10 @@
         "chord_one_input": "Give exactly one: the distance from the centre or the centre angle.",
         "distance_negative": "The distance from the centre cannot be negative.",
         "chord_misses": "The line is {d} from the centre, the radius is only {r}: it misses the circle (or only touches it).",
-        "chord_angle_range": "The angle must be more than 0° and less than 360°."
+        "chord_angle_range": "The angle must be more than 0° and less than 360°.",
+        "polygon_too_few_points": "A polygon needs at least 3 corners, got {count}.",
+        "polygon_collinear": "All corners lie on one line: there is no area.",
+        "polygon_edges_cross": "The edges cross each other: give the corners in order around the shape."
     },
     "card": {
         "side_c": "Side c",

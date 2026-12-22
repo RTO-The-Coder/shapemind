@@ -13,6 +13,7 @@
         "circle_measure": "Umfang und Fläche eines Kreises",
         "circle_sector": "Kreisausschnitt: Radius={radius}, Winkel={angle_deg}°",
         "circle_chord": "Sehne eines Kreises: Radius={radius}",
+        "polygon_area": "Fläche und Umfang eines Vielecks aus seinen Eckpunkten",
         "rejected": "Abgelehnter Aufruf: {tool}"
     },
     "result": {
@@ -24,6 +25,7 @@
         "circle_measure": "Kreis {id} · Umfang ≈ {circumference}, Flächeninhalt ≈ {area}",
         "circle_sector": "Kreis {id} · Bogenlänge ≈ {arc}, Sektorfläche ≈ {sector_area}",
         "circle_chord": "Sehne in Kreis {id} · Länge ≈ {chord}",
+        "polygon_area": "Vieleck {id} · Fläche ≈ {area}, Umfang ≈ {perimeter}",
         "rejected": "Der Aufruf passte nicht zum Tool; Qwen sollte es erneut versuchen."
     },
     "error": {
@@ -39,7 +41,10 @@
         "chord_one_input": "Gib genau eines an: den Abstand zum Mittelpunkt oder den Mittelpunktswinkel.",
         "distance_negative": "Der Abstand zum Mittelpunkt darf nicht negativ sein.",
         "chord_misses": "Die Gerade ist {d} vom Mittelpunkt entfernt, der Radius ist nur {r}: Sie verfehlt den Kreis (oder berührt ihn nur).",
-        "chord_angle_range": "Der Winkel muss größer als 0° und kleiner als 360° sein."
+        "chord_angle_range": "Der Winkel muss größer als 0° und kleiner als 360° sein.",
+        "polygon_too_few_points": "Ein Vieleck braucht mindestens 3 Eckpunkte, angegeben sind {count}.",
+        "polygon_collinear": "Alle Eckpunkte liegen auf einer Geraden: es gibt keine Fläche.",
+        "polygon_edges_cross": "Die Kanten kreuzen sich: Gib die Eckpunkte der Reihe nach um die Form herum an."
     },
     "card": {
         "side_c": "Seite c",

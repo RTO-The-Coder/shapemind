@@ -13,6 +13,7 @@
         "circle_measure": "Circonférence et aire d'un cercle",
         "circle_sector": "Secteur de cercle : rayon={radius}, angle={angle_deg}°",
         "circle_chord": "Corde d'un cercle : rayon={radius}",
+        "polygon_area": "Aire et périmètre d'un polygone à partir de ses sommets",
         "rejected": "Appel refusé : {tool}"
     },
     "result": {
@@ -24,6 +25,7 @@
         "circle_measure": "Cercle {id} · circonférence ≈ {circumference}, aire ≈ {area}",
         "circle_sector": "Cercle {id} · arc ≈ {arc}, aire du secteur ≈ {sector_area}",
         "circle_chord": "Corde du cercle {id} · longueur ≈ {chord}",
+        "polygon_area": "Polygone {id} · aire ≈ {area}, périmètre ≈ {perimeter}",
         "rejected": "L'appel ne correspondait pas à l'outil ; Qwen a dû réessayer."
     },
     "error": {
@@ -39,7 +41,10 @@
         "chord_one_input": "Donne exactement une valeur : la distance au centre ou l'angle au centre.",
         "distance_negative": "La distance au centre ne peut pas être négative.",
         "chord_misses": "La droite est à {d} du centre, le rayon n'est que {r} : elle ne coupe pas le cercle (ou le touche seulement).",
-        "chord_angle_range": "L'angle doit être supérieur à 0° et inférieur à 360°."
+        "chord_angle_range": "L'angle doit être supérieur à 0° et inférieur à 360°.",
+        "polygon_too_few_points": "Un polygone a besoin d'au moins 3 sommets, {count} donné(s).",
+        "polygon_collinear": "Tous les sommets sont alignés : il n'y a pas d'aire.",
+        "polygon_edges_cross": "Les côtés se croisent : donne les sommets dans l'ordre autour de la forme."
     },
     "card": {
         "side_c": "Côté c",
