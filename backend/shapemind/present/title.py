@@ -4,9 +4,16 @@ from shapemind.present.texts import Texts
 
 TITLE_PARTS = {  # per tool: its title part's key in locales/*.json
     "triangle_from_sas": "title.solve_triangle",
+               "triangle_from_asa": "title.solve_triangle",
+               "triangle_from_aas": "title.solve_triangle",
     "triangle_from_sss": "title.solve_triangle",
     "triangle_from_ssa": "title.solve_triangle",
     "circumcircle": "title.circumcircle",
+    "circle_measure": "title.circle",
+    "circle_sector": "title.sector",
+    "circle_chord": "title.chord",
+    "circle_through_points": "title.through_points",
+    "circle_tangent_from_point": "title.tangent",
 }
 
 

@@ -17,6 +17,7 @@ from shapemind.scene.types import (
     Viewport,
     Scene,
     RayShape,
+    CurveShape,
 )
 from shapemind.present.texts import Texts
 from shapemind.tools.workspace import Workspace
@@ -155,6 +156,119 @@ def circle_shapes(
     ]
 
 
+def measure_shapes(
+    cid: str, radius: float, step: int, texts: Texts = ENGLISH
+) -> list[Shape]:
+    """A circle on its own: centre O, the circle, and one radius with its r label."""
+    o = f"{cid}.o"
+    return [
+        PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
+        CircleShape(id=cid, center=o, radius=radius, step=step),
+        SegmentShape(
+            id=f"{cid}.R", from_=o, to=(radius, 0), role="secondary", step=step
+        ),
+        TextShape(
+            id=f"{cid}.LR",
+            x=radius / 2,
+            y=0.07 * radius,
+            text=f"r = {number(radius, '', texts=texts)}",
+            role="secondary",
+            step=step,
+        ),
+    ]
+
+
+def chord_shapes(
+    cid: str, v: dict[str, float], step: int, texts: Texts = ENGLISH
+) -> list[Shape]:
+    """A circle with a horizontal chord, a radius to its end, and the distance to it."""
+    r, half = v["r"], v["chord"] / 2
+    d = v["distance"] if "distance" in v else r * math.cos(math.radians(v["angle"] / 2))
+    o = f"{cid}.O"
+
+    def label(name: str, x: float, y: float, text: str) -> TextShape:
+        return TextShape(id=f"{cid}.{name}", x=x, y=y, text=text, step=step)
+
+    shapes: list[Shape] = [
+        PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
+        CircleShape(id=cid, center=o, radius=r, role="construction", step=step),
+        SegmentShape(id=f"{cid}.C", from_=(-half, d), to=(half, d), step=step),
+        SegmentShape(id=f"{cid}.R", from_=o, to=(half, d), role="secondary", step=step),
+        label("LC", 0, d + 0.08 * r, number(v["chord"], "", texts=texts)),
+        label("LR", half / 2 + 0.08 * r, d / 2, f"r = {number(r, '', texts=texts)}"),
+    ]
+    if d:
+        shapes.append(
+            SegmentShape(id=f"{cid}.D", from_=o, to=(0, d), dashed=True, step=step)
+        )
+        shapes.append(label("LD", -0.1 * r, d / 2, number(abs(d), "", texts=texts)))
+    return shapes
+
+
+def tangent_shapes(
+    cid: str, v: dict[str, float], step: int, texts: Texts = ENGLISH
+) -> list[Shape]:
+    """A circle, an outside point P and the two tangents from P."""
+    r, d, x, y = v["r"], v["distance"], v["touch_x"], v["touch_y"]
+    o, p = f"{cid}.O", f"{cid}.P"
+
+    def line(name: str, a, b, **style) -> SegmentShape:
+        return SegmentShape(id=f"{cid}.{name}", from_=a, to=b, step=step, **style)
+
+    def label(name: str, at: Coord, text: str) -> TextShape:
+        return TextShape(id=f"{cid}.{name}", x=at[0], y=at[1], text=text, step=step)
+
+    return [
+        PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
+        PointShape(id=p, x=d, y=0, label="P", step=step),
+        CircleShape(id=cid, center=o, radius=r, role="construction", step=step),
+        line("T1", p, (x, y)),
+        line("T2", p, (x, -y)),
+        line("R", o, (x, y), role="secondary"),
+        line("D", o, p, dashed=True),
+        label(
+            "LT",
+            ((x + d) / 2 + 0.1 * r, y / 2 + 0.1 * r),
+            number(v["tangent_length"], "", texts=texts),
+        ),
+        label(
+            "LR",
+            (x / 2 - 0.25 * r, y / 2 + 0.05 * r),
+            f"r = {number(r, '', texts=texts)}",
+        ),
+        label("LD", (d / 2, -0.1 * r), number(d, "", texts=texts)),
+    ]
+
+
+def through_shapes(
+    cid: str, v: dict[str, float], args: dict, step: int, texts: Texts = ENGLISH
+) -> list[Shape]:
+    """The circle, its centre, the three given points and one radius."""
+    o, cx, cy, r = f"{cid}.O", v["center_x"], v["center_y"], v["r"]
+    points = [
+        PointShape(
+            id=f"{cid}.P{n}", x=args[f"x{n}"], y=args[f"y{n}"], label=f"P{n}", step=step
+        )
+        for n in (1, 2, 3)
+    ]
+    return [
+        PointShape(id=o, x=cx, y=cy, label=texts.get("scene.centre"), step=step),
+        *points,
+        CircleShape(id=cid, center=o, radius=r, step=step),
+        SegmentShape(
+            id=f"{cid}.R", from_=o, to=f"{cid}.P1", role="secondary", step=step
+        ),
+        TextShape(
+            id=f"{cid}.LR",
+            x=(cx + points[0].x) / 2,
+            y=(cy + points[0].y) / 2 + 0.08 * r,
+            text=f"r = {number(r, '', texts=texts)}",
+            role="secondary",
+            step=step,
+        ),
+    ]
+
+
 def viewport(shapes: list[Shape]) -> Viewport:
     """The visible area: every point, label and full circle, plus a margin."""
     points = {
@@ -239,7 +353,59 @@ def build_scene(
                         texts=texts,
                     )
                 )
+            elif isinstance(obj, Circle) and step.tool == "circle_measure":
+                r = values_of(obj_id, step.result)["r"]
+                shapes.extend(measure_shapes(obj_id, r, step.n, texts=texts))
+            elif isinstance(obj, Circle) and step.tool == "circle_sector":
+                v = values_of(obj_id, step.result)
+                shapes.extend(
+                    sector_shapes(obj_id, v["r"], v["angle"], step.n, texts=texts)
+                )
+            elif isinstance(obj, Circle) and step.tool == "circle_chord":
+                v = values_of(obj_id, step.result)
+                shapes.extend(chord_shapes(obj_id, v, step.n, texts=texts))
+            elif isinstance(obj, Circle) and step.tool == "circle_tangent_from_point":
+                v = values_of(obj_id, step.result)
+                shapes.extend(tangent_shapes(obj_id, v, step.n, texts=texts))
+            elif isinstance(obj, Circle) and step.tool == "circle_through_points":
+                v, args = values_of(obj_id, step.result), json.loads(step.arguments)
+                shapes.extend(through_shapes(obj_id, v, args, step.n, texts=texts))
     return Scene(viewport=viewport(shapes), objects=shapes)
+
+
+def sector_shapes(
+    cid: str, r: float, angle: float, step: int, texts: Texts = ENGLISH
+) -> list[Shape]:
+    """A dashed circle with the sector's outline: centre → arc → centre."""
+    o = f"{cid}.0"
+    turns = [math.radians(angle * i / 60) for i in range(61)]
+    half = math.radians(angle / 2)
+    return [
+        PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
+        CircleShape(
+            id=cid, center=o, radius=r, role="construction", dashed=True, step=step
+        ),
+        CurveShape(
+            id=f"{cid}.S",
+            xs=[0, *(r * math.cos(t) for t in turns), 0],
+            ys=[0, *(r * math.sin(t) for t in turns), 0],
+            step=step,
+        ),
+        TextShape(
+            id=f"{cid}.LR",
+            x=r / 2,
+            y=-0.08 * r,
+            step=step,
+            text=f"r = {number(r, '', texts=texts)}",
+        ),
+        TextShape(
+            id=f"{cid}.LA",
+            x=0.2 * r * math.cos(half),
+            y=0.2 * r * math.sin(half),
+            text=number(angle, "°", texts=texts),
+            step=step,
+        ),
+    ]
 
 
 def ambiguous_shapes(

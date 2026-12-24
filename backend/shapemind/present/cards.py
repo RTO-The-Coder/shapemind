@@ -6,6 +6,16 @@ ENGLISH = Texts("en")
 
 # per tool: (label key in locales/*.json, value names, unit); values are read as "<id>.<name>", e.g. "T1.c"
 CARDS = {
+    "triangle_from_aas": [
+        ("card.sides_b_c", ["b", "c"], ""),
+        ("card.angles", ["A", "B", "C"], "°"),
+        ("card.area", ["area"], ""),
+    ],
+    "triangle_from_asa": [
+        ("card.sides_a_b", ["a", "b"], ""),
+        ("card.angles", ["A", "B", "C"], "°"),
+        ("card.area", ["area"], ""),
+    ],
     "triangle_from_sas": [
         ("card.side_c", ["c"], ""),
         ("card.angles", ["A", "B", "C"], "°"),
@@ -16,6 +26,31 @@ CARDS = {
         ("card.area", ["area"], ""),
     ],
     "circumcircle": [("card.circumradius", ["R"], "")],
+    "circle_tangent_from_point": [
+        ("card.radius", ["r"], ""),
+        ("card.distance_centre", ["distance"], ""),
+        ("card.tangent_length", ["tangent_length"], ""),
+        ("card.visible_angle", ["visible_angle"], "°"),
+    ],
+    "circle_through_points": [
+        ("card.centre", ["center_x", "center_y"], ""),
+        ("card.radius", ["r"], ""),
+    ],
+    "circle_chord": [
+        ("card.radius", ["r"], ""),
+        ("card.chord", ["chord"], ""),
+    ],
+    "circle_sector": [
+        ("card.radius", ["r"], ""),
+        ("card.angle", ["angle"], "°"),
+        ("card.arc", ["arc"], ""),
+        ("card.sector_area", ["sector_area"], ""),
+    ],
+    "circle_measure": [
+        ("card.radius", ["r"], ""),
+        ("card.circumference", ["circumference"], ""),
+        ("card.area", ["area"], ""),
+    ],
 }
 
 
