@@ -22,9 +22,9 @@ Rules:
 LANGUAGE_RULES = {  # the exact text tested on question 1 in DE and FR
     "en": "",
     "de": "Answer in German. Write decimals with a comma (6,24). "
-    "Use these terms: Umkreis, Umkreisradius, Kosinussatz, Flächeninhalt.",
-    "fr": "Answer in French. Write decimals with a comma (6,24). "
-    "Use these terms: cercle circonscrit, rayon du cercle circonscrit, loi des cosinus, aire. "
+    "When you mention these, use these terms: Umkreis, Umkreisradius, Kosinussatz, Flächeninhalt.",
+    "fr": "Answer in French. Write every decimal with a comma, never a point (6,24). "
+    "When you mention these, use these terms: cercle circonscrit, rayon du cercle circonscrit, loi des cosinus, aire. "
     "Put a space before ? ! : ;",
 }
 
