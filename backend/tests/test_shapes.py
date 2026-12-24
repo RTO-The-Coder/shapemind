@@ -1,6 +1,12 @@
 from pytest import approx, mark
 
-from shapemind.tools.shapes import compose_shapes, polygon_area, shape_box
+from shapemind.tools.shapes import (
+    compose_shapes,
+    polygon_area,
+    shape_box,
+    shape_overlap,
+    coverage,
+)
 from shapemind.tools.workspace import Workspace
 
 
@@ -124,3 +130,70 @@ def test_compose_bad_op():
 
     assert not result.ok
     assert result.error_key == "compose_bad_op"
+
+
+def test_overlap_golden_values():  # spec 3.3: two garden plots
+    ws = Workspace()
+    shape_box(ws, 8, 5)
+    polygon_area(ws, [[4, 2], [12, 2], [6, 9]])
+
+    result = shape_overlap(ws, "S1", "S2")
+
+    assert result.values["S3.area"] == approx(75 / 7)
+
+
+def test_overlap_errors():
+    ws = Workspace()
+    shape_box(ws, 2, 2)
+    shape_box(ws, 2, 2, x=5)
+
+    assert shape_overlap(ws, "S1", "S2").error_key == "no_overlap"
+    assert shape_overlap(ws, "S1", "S9").error_key == "unknown_shape"
+
+
+def test_coverage_golden_values():  # spec 3.4: Wi-Fi in a 12 × 8 room
+    ws = Workspace()
+    shape_box(ws, 12, 8)
+
+    result = coverage(ws, "S1", 6)
+
+    assert result.values["S2.area"] == approx(7.683, abs=1e-3)
+    assert result.values["S2.percent"] == approx(8.0, abs=0.01)
+    assert result.values["S2.reach_needed"] == approx(7.2111, abs=1e-4)
+
+
+def test_coverage_all_covered():
+    ws = Workspace()
+    shape_box(ws, 12, 8)
+
+    assert coverage(ws, "S1", 8).values["S2.area"] == 0
+
+
+def test_compose_places_unplaced_boxes_apart():  # patio: 6 × 4 and 3 × 2 beside it
+    ws = Workspace()
+    shape_box(ws, 6, 4)
+    shape_box(ws, 3, 2)
+
+    result = compose_shapes(ws, [{"shape_id": "S1", "op": "add"}, {"shape_id": "S2", "op": "add"}])
+
+    assert result.values["S3.area"] == approx(30)
+
+
+def test_compose_cuts_an_unplaced_door_out_of_the_wall():
+    ws = Workspace()
+    shape_box(ws, 10, 8)
+    shape_box(ws, 2, 3)
+
+    result = compose_shapes(ws, [{"shape_id": "S1", "op": "add"}, {"shape_id": "S2", "op": "subtract"}])
+
+    assert result.values["S3.area"] == approx(74)
+
+
+def test_compose_cuts_two_unplaced_windows():
+    ws = Workspace()
+    shape_box(ws, 10, 8)
+    shape_box(ws, 2, 2)
+    shape_box(ws, 2, 2)
+    parts = [{"shape_id": "S1", "op": "add"}, {"shape_id": "S2", "op": "subtract"}, {"shape_id": "S3", "op": "subtract"}]
+
+    assert compose_shapes(ws, parts).values["S4.area"] == approx(72)

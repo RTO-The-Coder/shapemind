@@ -4,6 +4,7 @@ class Workspace:
     def __init__(self) -> None:
         self._objects: dict[str, object] = {}
         self._counters: dict[str, int] = {}
+        self.unplaced: set[str] = set()  # rectangles built without a position
 
     def add(self, prefix: str, obj: object) -> str:
         """Store obj and return its new id, e.g. add("T", triangle) → "T1"."""

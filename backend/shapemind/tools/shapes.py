@@ -1,5 +1,6 @@
 from shapely import Polygon as ShapelyPolygon
-from shapely import box, union_all
+from shapely import affinity, box, union_all
+from shapely import Point as ShapelyPoint, get_coordinates
 from sympy import Point, Polygon, Rational
 
 from shapemind.tools.exact import exact_text
@@ -58,7 +59,7 @@ def polygon_area(ws: Workspace, points: list[list[float]]) -> ToolResult:
 
 
 def shape_box(
-    ws: Workspace, width: float, height: float, x: float = 0, y: float = 0
+    ws: Workspace, width: float, height: float, x: float | None = None, y: float | None = None
 ) -> ToolResult:
     """A width × height rectangle with its lower-left corner at (x, y); returns its area."""
     if width <= 0 or height <= 0:
@@ -69,7 +70,10 @@ def shape_box(
             error_key="sizes_positive",
         )
 
-    sid = ws.add("S", box(x, y, x + width, y + height))
+    left, bottom = x or 0, y or 0
+    sid = ws.add("S", box(left, bottom, left + width, bottom + height))
+    if x is None and y is None:
+        ws.unplaced.add(sid)
     area = Rational(str(width)) * Rational(str(height))
 
     exact = {}
@@ -84,6 +88,19 @@ def shape_box(
         exact=exact,
         ids=[sid],
     )
+
+
+def _free_spot(shape, wall, holes: list):
+    """shape moved to a place inside wall where it touches no other hole; None if there is none."""
+    left, bottom, _, _ = shape.bounds
+    xs = sorted({wall.bounds[0], *(hole.bounds[2] for hole in holes)})
+    ys = sorted({wall.bounds[1], *(hole.bounds[3] for hole in holes)})
+    for y in ys:
+        for x in xs:
+            moved = affinity.translate(shape, xoff=x - left, yoff=y - bottom)
+            if wall.covers(moved) and moved.intersection(union_all(holes)).area == 0:
+                return moved
+    return None
 
 
 def compose_shapes(ws: Workspace, parts: list[dict]) -> ToolResult:
@@ -109,6 +126,13 @@ def compose_shapes(ws: Workspace, parts: list[dict]) -> ToolResult:
                 error_key="compose_bad_op",
                 error_args={"op": str(op)},
             )
+        if op == "add" and shape_id in ws.unplaced and added:
+            total = union_all(added)
+            if shape.intersection(total).area > 0:  # no position given: put it beside the others
+                shape = affinity.translate(shape, xoff=total.bounds[2] - shape.bounds[0])
+        if op == "subtract" and shape_id in ws.unplaced and added:
+            if shape.intersection(union_all(subtracted)).area > 0:  # two windows: not on top of each other
+                shape = _free_spot(shape, union_all(added), subtracted) or shape
         (added if op == "add" else subtracted).append(shape)
 
     if not added:
@@ -139,3 +163,57 @@ def compose_shapes(ws: Workspace, parts: list[dict]) -> ToolResult:
         values={f"{sid}.area": float(result.area)},
         ids=[sid],
     )
+
+
+def shape_overlap(ws: Workspace, shape_id_1: str, shape_id_2: str) -> ToolResult:
+    """The region that two shapes built earlier have in common."""
+    shapes = [i for i in ws.ids() if i.startswith("S")]
+    for shape_id in (shape_id_1, shape_id_2):
+        if shape_id not in shapes:
+            return ToolResult(ok=False, summary="Unknown shape",
+                              error=f"No shape with id '{shape_id}'. Existing shapes: {shapes}",
+                              error_key="unknown_shape",
+                              error_args={"shape_id": shape_id, "shapes": ", ".join(shapes)})
+
+    common = ws.get(shape_id_1).intersection(ws.get(shape_id_2))
+    if common.area == 0:  # apart, or only touching at an edge or corner
+        return ToolResult(ok=False, summary="No overlap",
+                          error=f"{shape_id_1} and {shape_id_2} do not overlap: the shared area is 0.",
+                          error_key="no_overlap",
+                          error_args={"a": shape_id_1, "b": shape_id_2})
+
+    sid = ws.add("S", common)
+    return ToolResult(ok=True, summary=f"Overlap {sid} · area ≈ {common.area:.2f}",
+                      values={f"{sid}.area": float(common.area)}, ids=[sid])
+
+
+def coverage(
+    ws: Workspace, area_id: str, radius: float,
+    center_x: float | None = None, center_y: float | None = None,
+) -> ToolResult:
+    """How much of a shape lies outside a circle (a Wi-Fi router, a sprinkler)."""
+    shapes = [i for i in ws.ids() if i.startswith("S")]
+    if area_id not in shapes:
+        return ToolResult(ok=False, summary="Unknown shape",
+                          error=f"No shape with id '{area_id}'. Existing shapes: {shapes}",
+                          error_key="unknown_shape",
+                          error_args={"shape_id": area_id, "shapes": ", ".join(shapes)})
+    if radius <= 0:
+        return ToolResult(ok=False, summary="Invalid input",
+                          error="Radius and diameter must be greater than 0.", error_key="size_positive")
+
+    area = ws.get(area_id)
+    middle = area.envelope.centroid  # "in the middle": the LLM must not calculate it
+    centre = ShapelyPoint(middle.x if center_x is None else center_x,
+                          middle.y if center_y is None else center_y)
+    uncovered = area.difference(centre.buffer(radius, quad_segs=256))  # many points: a round circle
+    reach = max((centre.distance(ShapelyPoint(p)) for p in get_coordinates(uncovered)), default=0)
+
+    sid = ws.add("S", uncovered)
+    share = 100 * uncovered.area / area.area
+    sizes = {"area": uncovered.area, "covered": area.area - uncovered.area,
+             "percent": share, "reach_needed": reach}
+    summary = (f"Coverage {sid} · not covered ≈ {uncovered.area:.2f} ({share:.1f} %)"
+               + (f", radius needed to cover all ≈ {reach:.2f}" if reach else ""))
+    return ToolResult(ok=True, summary=summary,
+                      values={f"{sid}.{n}": float(v) for n, v in sizes.items()}, ids=[sid])
