@@ -1,6 +1,12 @@
 from pytest import approx, mark
 
-from shapemind.tools.circles import circle_chord, circle_measure, circle_sector
+from shapemind.tools.circles import (
+    circle_chord,
+    circle_measure,
+    circle_sector,
+    circle_tangent_from_point,
+    circle_through_points,
+)
 from shapemind.tools.workspace import Workspace
 
 
@@ -113,3 +119,32 @@ def test_chord_misses_message():
 
     assert "12 from the centre" in result.error
     assert "only 10" in result.error
+
+
+def test_tangent_golden_values():  # spec 2.4: round tower
+    result = circle_tangent_from_point(Workspace(), 5, 13)
+
+    assert result.values["K1.tangent_length"] == approx(12)
+    assert result.values["K1.visible_angle"] == approx(134.7603, abs=1e-4)
+    assert result.values["K1.touch_x"] == approx(1.92308, abs=1e-4)
+    assert result.values["K1.touch_y"] == approx(4.61538, abs=1e-4)
+
+
+def test_tangent_invalid_input():
+    assert circle_tangent_from_point(Workspace(), 5, 3).error_key == "point_inside"
+    assert circle_tangent_from_point(Workspace(), 0, 3).error_key == "size_positive"
+
+
+def test_circle_through_points_golden_values():  # spec 2.5: phone mast
+    result = circle_through_points(Workspace(), 0, 0, 8, 0, 2, 6)
+
+    assert result.values["K1.center_x"] == approx(4)
+    assert result.values["K1.center_y"] == approx(2)
+    assert result.values["K1.r"] == approx(4.47214, abs=1e-4)
+    assert result.exact["K1.r"] == "2·√5"
+
+
+def test_circle_through_points_collinear():
+    result = circle_through_points(Workspace(), 0, 0, 1, 1, 2, 2)
+
+    assert result.error_key == "points_collinear"

@@ -1,4 +1,4 @@
-from sympy import Circle, Point, Rational, pi, sin, sqrt
+from sympy import Circle, Point, Rational, pi, sin, sqrt, acos, deg
 
 from shapemind.tools.exact import exact_text
 from shapemind.tools.result import ToolResult
@@ -174,3 +174,76 @@ def circle_chord(
         exact=exact,
         ids=[cid],
     )
+
+
+def circle_tangent_from_point(
+    ws: Workspace, radius: float, distance: float
+) -> ToolResult:
+    """Tangent from a point to a circle: the point is `distance` from the centre."""
+    if radius <= 0 or distance <= 0:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="Radius and diameter must be greater than 0.",
+            error_key="size_positive",
+        )
+    if distance < radius:
+        return ToolResult(
+            ok=False,
+            summary="No tangent",
+            error=f"The point is {distance:g} from the centre, inside the circle of radius {radius:g}: there is no tangent.",
+            error_key="point_inside",
+            error_args={"d": distance, "r": radius},
+        )
+
+    r, d = Rational(str(radius)), Rational(str(distance))
+    length = sqrt(d**2 - r**2)  # the radius meets the tangent at a right angle
+    visible = deg(2 * acos(r / d))  # angle at the centre between the two touch points
+    cid = ws.add(
+        "K", Circle(Point(0, 0), r)
+    )  # angle at the centre between the two touch points
+
+    sizes = {
+        "r": r,
+        "distance": d,
+        "tangent_length": length,
+        "visible_angle": visible,
+        "touch_x": r**2 / d,
+        "touch_y": r * length / d,
+    }  # the other one is at -touch_y
+
+    values = {f"{cid}.{name}": float(v) for name, v in sizes.items()}
+    exact = {
+        f"{cid}.{name}": text
+        for name in ("tangent_length", "visible_angle")
+        if (text := exact_text(expr=sizes[name]))
+    }
+
+    summary = (
+        f"Tangent to circle {cid} · tangent length ≈ {float(length):.2f}, "
+        f"visible angle ≈ {float(visible):.2f}°"
+    )
+    return ToolResult(ok=True, summary=summary, values=values, exact=exact, ids=[cid])
+
+
+def circle_through_points(
+    ws: Workspace, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float
+) -> ToolResult:
+    """The one circle through three points: its centre and radius."""
+    p1, p2, p3 = (Point(Rational(str(x)), Rational(str(y))) for x, y in ((x1, y1), (x2, y2), (x3, y3)))
+    if Point.is_collinear(p1, p2, p3):  # also true when two points are the same
+        return ToolResult(ok=False, summary="No circle",
+                          error="The three points are on one straight line: no circle goes through them.",
+                          error_key="points_collinear")
+
+    circle = Circle(p1, p2, p3)
+    centre, r = circle.center, abs(circle.radius)
+    cid = ws.add("K", circle)
+
+    sizes = {"center_x": centre.x, "center_y": centre.y, "r": r}
+    values = {f"{cid}.{name}": float(v) for name, v in sizes.items()}
+    exact = {f"{cid}.{name}": text for name, v in sizes.items() if (text := exact_text(expr=v))}
+
+    summary = (f"Circle {cid} · centre ({float(centre.x):g}, {float(centre.y):g}), "
+               f"radius ≈ {float(r):.2f}")
+    return ToolResult(ok=True, summary=summary, values=values, exact=exact, ids=[cid])
