@@ -4,7 +4,7 @@ import json
 from sympy import Triangle, Circle
 
 from shapemind.agent.models import Step
-from shapemind.present.cards import ENGLISH, number
+from shapemind.present.cards import ENGLISH, number, used_shapes
 from shapemind.scene.types import (
     AngleShape,
     Coord,
@@ -20,6 +20,7 @@ from shapemind.scene.types import (
     CurveShape,
 )
 from shapemind.present.texts import Texts
+from shapemind.scene.figures import FIGURES, figure_shapes
 from shapemind.tools.workspace import Workspace
 
 ANGLE_ROLES = {"A": "secondary", "B": "highlight", "C": "primary"}  # as in scenario1.ts
@@ -190,7 +191,8 @@ def chord_shapes(
         return TextShape(id=f"{cid}.{name}", x=x, y=y, text=text, step=step)
 
     shapes: list[Shape] = [
-        PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
+        PointShape(id=o, x=0, y=0, step=step),
+        label("LO", 0.03 * r, -0.09 * r if d >= 0 else 0.09 * r, texts.get("scene.centre")),
         CircleShape(id=cid, center=o, radius=r, role="construction", step=step),
         SegmentShape(id=f"{cid}.C", from_=(-half, d), to=(half, d), step=step),
         SegmentShape(id=f"{cid}.R", from_=o, to=(half, d), role="secondary", step=step),
@@ -276,6 +278,9 @@ def viewport(shapes: list[Shape]) -> Viewport:
     }
     xs, ys = [x for x, _ in points.values()], [y for _, y in points.values()]
     for s in shapes:
+        if isinstance(s, CurveShape):
+            xs += s.xs
+            ys += s.ys
         if isinstance(s, CircleShape):
             cx, cy = points[s.center] if isinstance(s.center, str) else s.center
             xs += [cx - s.radius, cx + s.radius]
@@ -310,7 +315,12 @@ def build_scene(
         named[tid] = corners(workspace.get(tid), values)
         shapes.extend(triangle_shapes(tid, named[tid], values, step, texts=texts))
 
+    used = used_shapes(steps)  # parts that a later call draws itself
+
     for step in (s for s in steps if s.result.ok):
+        if step.tool in FIGURES:
+            shapes.extend(figure_shapes(step, workspace, used, texts=texts))
+            continue
         if step.tool == "triangle_from_ssa" and len(step.result.ids) == 2:
             first, second = step.result.ids
             values = values_of(first, step.result)
@@ -377,13 +387,19 @@ def sector_shapes(
     cid: str, r: float, angle: float, step: int, texts: Texts = ENGLISH
 ) -> list[Shape]:
     """A dashed circle with the sector's outline: centre → arc → centre."""
-    o = f"{cid}.0"
+    o = f"{cid}.O"
     turns = [math.radians(angle * i / 60) for i in range(61)]
+    rest = [math.radians(angle + (360 - angle) * i / 60) for i in range(61)]
     half = math.radians(angle / 2)
     return [
         PointShape(id=o, x=0, y=0, label=texts.get("scene.centre"), step=step),
-        CircleShape(
-            id=cid, center=o, radius=r, role="construction", dashed=True, step=step
+        CurveShape(
+            id=f"{cid}.rest",
+            xs=[r * math.cos(t) for t in rest],
+            ys=[r * math.sin(t) for t in rest],
+            role="construction",
+            dashed=True,
+            step=step,
         ),
         CurveShape(
             id=f"{cid}.S",

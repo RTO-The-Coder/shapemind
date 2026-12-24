@@ -1,3 +1,5 @@
+import json
+
 from shapemind.agent.models import Step
 from shapemind.present.texts import Texts
 from shapemind.present.types import ResultCard
@@ -6,6 +8,34 @@ ENGLISH = Texts("en")
 
 # per tool: (label key in locales/*.json, value names, unit); values are read as "<id>.<name>", e.g. "T1.c"
 CARDS = {
+    "polygon_area": [("card.area", ["area"], ""), ("card.perimeter", ["perimeter"], "")],
+    "shape_box": [("card.area", ["area"], "")],
+    "compose_shapes": [("card.area", ["area"], "")],
+    "shape_overlap": [("card.overlap_area", ["area"], "")],
+    "coverage": [
+        ("card.not_covered", ["area"], ""),
+        ("card.covered", ["covered"], ""),
+        ("card.percent", ["percent"], "%"),
+        ("card.reach_needed", ["reach_needed"], ""),
+    ],
+    "distance_midpoint": [
+        ("card.distance", ["distance"], ""),
+        ("card.midpoint", ["mid_x", "mid_y"], ""),
+    ],
+    "line_through_points": [
+        ("card.slope", ["slope"], ""),
+        ("card.intercept", ["intercept"], ""),
+        ("card.angle", ["angle"], "°"),
+        ("card.length", ["length"], ""),
+    ],
+    "cuboid": [
+        ("card.volume", ["volume"], ""),
+        ("card.surface", ["surface"], ""),
+        ("card.floor_diagonal", ["floor_diagonal"], ""),
+        ("card.space_diagonal", ["space_diagonal"], ""),
+    ],
+    "cylinder": [("card.volume", ["volume"], ""), ("card.surface", ["surface"], "")],
+    "sphere": [("card.volume", ["volume"], ""), ("card.surface", ["surface"], "")],
     "triangle_from_aas": [
         ("card.sides_b_c", ["b", "c"], ""),
         ("card.angles", ["A", "B", "C"], "°"),
@@ -83,17 +113,30 @@ def ssa_cards(step: Step, texts: Texts) -> list[ResultCard]:
     return result_cards
 
 
+def used_shapes(steps: list[Step]) -> set[str]:
+    """Shapes that went into a later result, e.g. the wall and door of a combined shape."""
+    used: set[str] = set()
+    for step in (s for s in steps if s.result.ok):
+        args = json.loads(step.arguments)
+        used.update(p["shape_id"] for p in args.get("parts", []))
+        used.update(args[k] for k in ("shape_id_1", "shape_id_2", "area_id") if k in args)
+    return used
+
+
 def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
     """The cards for one turn: only tools that ran and succeeded, in call order, in the turn's language."""
     result_cards = []
+    used = used_shapes(steps)
     for step in steps:
         if not step.result.ok:
             continue
         if step.tool == "triangle_from_ssa":
             result_cards.extend(ssa_cards(step, texts))
             continue
-        for obj_id in step.result.ids:
+        for obj_id in (i for i in step.result.ids if i not in used):
             for label, names, unit in CARDS.get(step.tool, []):
+                if not all(f"{obj_id}.{name}" in step.result.values for name in names):
+                    continue
                 values = [
                     number(step.result.values[f"{obj_id}.{name}"], unit, texts)
                     for name in names

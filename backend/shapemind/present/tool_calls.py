@@ -18,10 +18,29 @@ def library_of(tool: str) -> str:
     return "llm"
 
 
+# tools with "one of these" inputs have one text per input
+VARIANTS = {
+    "circle_measure": ["radius", "diameter"],
+    "circle_chord": ["distance_from_centre", "central_angle_deg"],
+}
+
+
+def listed(items: list, texts: Texts) -> str:
+    """Corners as "(0; 0), (4; 0)", the parts of a combined shape as "+S1, −S2"."""
+    return ", ".join(
+        ("+" if i["op"] == "add" else "−") + i["shape_id"]
+        if isinstance(i, dict)
+        else "(" + "; ".join(plain(v, texts) for v in i) + ")"
+        for i in items
+    )
+
+
 def plain(value, texts: Texts):
     """A number as given (2.5, not 2.50) in the language's style; text like "T1" stays as it is."""
     if isinstance(value, (int, float)):
         return f"{value:g}".replace(".", texts.get("number.decimal"))
+    if isinstance(value, list):
+        return listed(value, texts)
     return value
 
 
@@ -41,7 +60,9 @@ def tool_call(step: Step, texts: Texts = ENGLISH) -> ToolCall:
     args = {
         name: plain(value, texts) for name, value in json.loads(step.arguments).items()
     }
-    display = texts.get(f"tool.{step.tool}", **args)
+    given = [v for v in VARIANTS.get(step.tool, []) if args.get(v) is not None]
+    key = f"tool.{step.tool}" + (f"_{given[0]}" if given else "")
+    display = texts.get(key, **args)
     return ToolCall(
         n=step.n,
         library=library_of(step.tool),
