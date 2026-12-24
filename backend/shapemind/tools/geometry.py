@@ -273,11 +273,75 @@ def triangle_from_asa(
 
     return ToolResult(
         ok=True,
-        summary=f"Triangle {tid} created · a ≈ {triangle_values['a']:.2f}, b ≈ {triangle_values['b']:.2f}",
+        summary=f"Triangle {tid} created · distance from the {angle_a_deg:g}° corner to the third corner = {triangle_values['b']:.2f}; distance from the {angle_b_deg:g}° corner to the third corner = {triangle_values['a']:.2f}",
         values=values,
         exact=exact,
         ids=[tid],
     )
+
+
+def triangle_from_aas(
+    ws: Workspace, angle_a_deg: float, angle_b_deg: float, a: float
+) -> ToolResult:
+    """Two angles A, B and the side a opposite angle A."""
+    if a <= 0:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="Sides must be greater than 0.",
+            error_key="sides_positive",
+        )
+    if angle_a_deg <= 0 or angle_b_deg <= 0:
+        return ToolResult(
+            ok=False,
+            summary="Invalid input",
+            error="The angle must be between 0° and 180°.",
+            error_key="angle_range",
+        )
+
+    angle_a, angle_b, side_a = (Rational(str(x)) for x in (angle_a_deg, angle_b_deg, a))
+    total = angle_a + angle_b
+    if total >= 180:
+        return ToolResult(
+            ok=False,
+            summary="No such triangle",
+            error=f"A + B = {float(total):g}° — the two angles must add up to less than 180°.",
+            error_key="asa_angle_sum",
+            error_args={"total": float(total)},
+        )
+
+    angle_c = 180 - total  # now side a has both its angles, B and C
+    triangle = Triangle(asa=(angle_b, side_a, angle_c))
+    corner_b, corner_c, corner_a = triangle.vertices
+    b, c, area = (
+        corner_c.distance(corner_a),
+        corner_b.distance(corner_a),
+        abs(triangle.area),
+    )
+    tid = ws.add("T", triangle)
+
+    sizes = {
+        "a": a,
+        "b": b,
+        "c": c,
+        "A": angle_a,
+        "B": angle_b,
+        "C": angle_c,
+        "area": area,
+    }
+    values = {f"{tid}.{name}": float(v) for name, v in sizes.items()}
+    exact = {
+        f"{tid}.{name}": text
+        for name in ("b", "c", "area")
+        if (text := exact_text(expr=sizes[name]))
+    }
+
+    summary = (
+        f"Triangle {tid} created · side opposite the {angle_a_deg:g}° angle = {a:g}; "
+        f"opposite the {angle_b_deg:g}° angle = {float(b):.2f}; "
+        f"opposite the third angle {float(angle_c):g}° = {float(c):.2f}"
+    )
+    return ToolResult(ok=True, summary=summary, values=values, exact=exact, ids=[tid])
 
 
 def circumcircle(ws: Workspace, triangle_id: str) -> ToolResult:

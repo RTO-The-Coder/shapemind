@@ -5,6 +5,7 @@ from shapemind.tools.geometry import (
     triangle_from_sas,
     triangle_from_sss,
     triangle_from_ssa,
+    triangle_from_aas,
     triangle_from_asa,
 )
 from shapemind.tools.workspace import Workspace
@@ -176,3 +177,19 @@ def test_sss_345_angles():  # spec S1.1
 
 def test_sas_right_angle():  # spec S1.2
     assert triangle_from_sas(Workspace(), 6, 90, 8).values["T1.c"] == approx(10)
+
+
+def test_aas_golden_values():  # A = 50°, B = 60°, a = 8
+    result = triangle_from_aas(Workspace(), 50, 60, 8)
+
+    assert result.ok
+    assert result.values["T1.C"] == approx(70)
+    assert result.values["T1.b"] == approx(9.04413, abs=1e-4)
+    assert result.values["T1.c"] == approx(9.81345, abs=1e-4)
+    assert result.values["T1.area"] == approx(33.9948, abs=1e-4)
+
+
+def test_aas_invalid_input():
+    assert triangle_from_aas(Workspace(), 100, 80, 8).error_key == "asa_angle_sum"
+    assert triangle_from_aas(Workspace(), 50, 60, 0).error_key == "sides_positive"
+    assert triangle_from_aas(Workspace(), -5, 60, 8).error_key == "angle_range"
