@@ -36,15 +36,26 @@ def check(
 
 
 SAS = "triangle_from_sas"
+ASA = "triangle_from_asa"
+AAS = "triangle_from_aas"
 SSS = "triangle_from_sss"
 SSA = "triangle_from_ssa"
 CIRCLE = "circumcircle"
 MEASURE = "circle_measure"
 SECTOR = "circle_sector"
 CHORD = "circle_chord"
+TANGENT = "circle_tangent_from_point"
+THROUGH = "circle_through_points"
 POLYGON = "polygon_area"
 BOX = "shape_box"
 COMPOSE = "compose_shapes"
+OVERLAP = "shape_overlap"
+COVERAGE = "coverage"
+DISTANCE = "distance_midpoint"
+LINE = "line_through_points"
+CUBOID = "cuboid"
+CYLINDER = "cylinder"
+SPHERE = "sphere"
 SCENARIO_1 = {  # spec §16.1
     "T1.c": 6.2450,
     "T1.A": 43.8979,
@@ -247,6 +258,204 @@ CASES = [
         [BOX, BOX, COMPOSE],
         {"area": 30},
         ["30"],
+    ),
+    (
+        "A triangle has angles of 50° and 60° with a side of 8 between them. Find the other sides.",
+        [ASA],
+        {"a": 6.5217, "b": 7.3728, "C": 70},
+        ["6.52"],
+    ),
+    (
+        "Solve the triangle with a side of 10 and an angle of 45° at each end of that side.",
+        [ASA],
+        {"a": 7.0711, "b": 7.0711, "area": 25},
+        ["7.07"],
+    ),
+    (
+        "Two observers stand 100 m apart. The first sees a tree at 40° to the line between them, the second at 60°. How far is the tree from the first observer?",
+        [ASA],
+        {"b": 87.9385, "C": 80},
+        ["87.9"],
+    ),
+    (
+        "How far apart are the points (1, 2) and (4, 6)?",
+        [DISTANCE],
+        {"distance": 5},
+        ["5"],
+    ),
+    (
+        "What is the midpoint between (2, 3) and (8, 11)?",
+        [DISTANCE],
+        {"mid_x": 5, "mid_y": 7},
+        ["5", "7"],
+    ),
+    (
+        "A drone flies in a straight line from (0, 0) to (30, 40). How far does it fly?",
+        [DISTANCE],
+        {"distance": 50},
+        ["50"],
+    ),
+    (
+        "What is the equation of the line through (0, 1) and (2, 5)?",
+        [LINE],
+        {"slope": 2, "intercept": 1},
+        ["2x"],
+    ),
+    (
+        "What is the slope of the line through (1, 2) and (3, 8)?",
+        [LINE],
+        {"slope": 3, "intercept": -1},
+        ["3"],
+    ),
+    (
+        "What angle does the line through (0, 0) and (5, 5) make with the x-axis?",
+        [LINE],
+        {"angle": 45},
+        ["45"],
+    ),
+    (
+        "What is the volume of a box 4 long, 3 wide and 5 high?",
+        [CUBOID],
+        {"volume": 60, "surface": 94},
+        ["60"],
+    ),
+    (
+        "A room is 5 m long, 4 m wide and 3 m high. How much air does it hold?",
+        [CUBOID],
+        {"volume": 60},
+        ["60"],
+    ),
+    (
+        "How long is the space diagonal of a cuboid with sides 2, 3 and 6?",
+        [CUBOID],
+        {"space_diagonal": 7},
+        ["7"],
+    ),
+    (
+        "Volume of a cylinder with radius 3 and height 10?",
+        [CYLINDER],
+        {"volume": 282.7433},
+        ["282.74"],
+    ),
+    (
+        "A can has a diameter of 8 and a height of 12. How much does it hold?",
+        [CYLINDER],
+        {"r": 4, "volume": 603.1858},
+        ["603.19"],
+    ),
+    (
+        "What is the total surface area of a closed round tank with radius 2 and height 5?",
+        [CYLINDER],
+        {"surface": 87.9646},
+        ["87.96"],
+    ),
+    (
+        "Volume of a ball with radius 6?",
+        [SPHERE],
+        {"volume": 904.7787},
+        ["904.78"],
+    ),
+    (
+        "What is the surface area of a sphere with diameter 10?",
+        [SPHERE],
+        {"r": 5, "surface": 314.1593},
+        ["314.16"],
+    ),
+    (
+        "A globe has a radius of 15 cm. What is its surface area?",
+        [SPHERE],
+        {"surface": 2827.4334},
+        ["827.43"],
+    ),
+    (
+        "Triangle with angle A = 50°, angle B = 60° and side a = 8. Find the other sides.",
+        [AAS],
+        {"b": 9.0441, "c": 9.8135},
+        ["9.04", "9.81"],
+    ),
+    (
+        "Two angles of a triangle are 30 and 60 degrees. The side opposite the 30 degree angle is 5. How long is the side opposite the third angle?",
+        [AAS],
+        {"c": 10},
+        ["10"],
+    ),
+    (
+        "A triangle has angles of 40° and 75°. The side facing the 40° angle is 12 cm. How long is the side facing the 75° angle?",
+        [AAS],
+        {"b": 18.0326},
+        ["18.03"],
+    ),
+    (
+        "I stand 13 m from the centre of a round tower with a 5 m radius. How far is it to the edge I can see, and how much of the tower can I see?",
+        [TANGENT],
+        {"tangent_length": 12, "visible_angle": 134.7603},
+        ["12"],
+    ),
+    (
+        "A point is 10 from the centre of a circle with radius 6. How long is the tangent from the point to the circle?",
+        [TANGENT],
+        {"tangent_length": 8},
+        ["8"],
+    ),
+    (
+        "I stand 3 m from the centre of a round tower with a 5 m radius. How far is it to the edge I can see?",
+        [TANGENT],
+        {},
+        ["inside"],
+    ),
+    (
+        "Three villages are at (0, 0), (8, 0) and (2, 6) km. Where should a phone mast stand so it is equally far from all three, and how far must its signal reach?",
+        [THROUGH],
+        {"center_x": 4, "center_y": 2, "r": 4.4721},
+        ["4.47"],
+    ),
+    (
+        "Find the centre and radius of the circle through (0, 0), (6, 0) and (0, 8).",
+        [THROUGH],
+        {"center_x": 3, "center_y": 4, "r": 5},
+        ["5"],
+    ),
+    (
+        "What is the circle through the points (0, 0), (1, 1) and (2, 2)?",
+        [THROUGH],
+        {},
+        ["line"],
+    ),
+    (
+        "Plot A has corners (0,0), (8,0), (8,5) and (0,5). Plot B is the triangle with corners (4,2), (12,2) and (6,9). How much area do they share?",
+        [POLYGON, POLYGON, OVERLAP],
+        {"area": 10.7143},
+        ["10.71"],
+    ),
+    (
+        "One rug covers the rectangle from x=0 to x=6 and y=0 to y=4. A second rug covers x=4 to x=9 and y=2 to y=5. How big is the area where they overlap?",
+        [BOX, BOX, OVERLAP],
+        {"area": 4},
+        ["4"],
+    ),
+    (
+        "One square has corners (0,0), (2,0), (2,2), (0,2), another has corners (5,0), (7,0), (7,2), (5,2). What area do they share?",
+        [POLYGON, POLYGON, OVERLAP],
+        {},
+        ["not"],
+    ),
+    (
+        "My living room is 12 × 8 m. The Wi-Fi router is in the middle and reaches 6 m. How much of the room has no signal?",
+        [BOX, COVERAGE],
+        {"percent": 8.0034},
+        ["7.68"],
+    ),
+    (
+        "A lawn is a 10 by 10 square. A sprinkler in its lower-left corner reaches 10 m. How much of the lawn stays dry?",
+        [BOX, COVERAGE],
+        {"percent": 21.4605},
+        ["21.46"],
+    ),
+    (
+        "A room is 4 by 3 metres. A router in the middle reaches 5 m. How much of the room has no signal?",
+        [BOX, COVERAGE],
+        {"percent": 0},
+        ["0"],
     ),
 ]
 

@@ -26,7 +26,7 @@ from shapemind.agent.language import in_language
 from shapemind.agent.models import AgentRun, Step, REJECTED
 from shapemind.agent.prompts import system_prompt
 from shapemind.agent.router import groups_of, only, route, tools_for
-from shapemind.tools import circles, geometry, shapes
+from shapemind.tools import circles, coordinates, geometry, shapes, solids
 from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
 
@@ -70,6 +70,42 @@ def triangle_from_sss(
         c: Third side length
     """
     return geometry.triangle_from_sss(ctx.deps.workspace, a=a, b=b, c=c)
+
+
+@agent.tool
+def triangle_from_asa(
+    ctx: RunContext[Workspace], angle_a_deg: float, c: float, angle_b_deg: float
+) -> ToolResult:
+    """Build a triangle from two angles A, B and the side c between them.
+    Returns the sides a, b, the angle C, the area and the triangle id.
+    Each side is named after the corner OPPOSITE it: from the first angle's corner A
+    the distance to the third corner is b (not a); from corner B it is a.
+
+    Args:
+        angle_a_deg: First angle, at one end of side c, in degrees
+        c: Length of the side between the two angles
+        angle_b_deg: Second angle, at the other end of side c, in degrees
+    """
+    return geometry.triangle_from_asa(
+        ctx.deps.workspace, angle_a_deg=angle_a_deg, c=c, angle_b_deg=angle_b_deg
+    )
+
+
+@agent.tool
+def triangle_from_aas(
+    ctx: RunContext[Workspace], angle_a_deg: float, angle_b_deg: float, a: float
+) -> ToolResult:
+    """Build a triangle from two angles A, B and a side that is NOT between them:
+    the side a, opposite angle A.
+
+    Args:
+        angle_a_deg: The angle opposite the known side, in degrees
+        angle_b_deg: The other given angle, in degrees
+        a: Length of the known side, opposite the first angle
+    """
+    return geometry.triangle_from_aas(
+        ctx.deps.workspace, angle_a_deg=angle_a_deg, angle_b_deg=angle_b_deg, a=a
+    )
 
 
 @agent.tool
@@ -158,6 +194,40 @@ def circle_chord(
 
 
 @agent.tool
+def circle_tangent_from_point(
+    ctx: RunContext[Workspace], radius: float, distance: float
+) -> ToolResult:
+    """The tangent from a point outside a circle: the length to the touch point,
+    and the angle of the circle that is visible from the point.
+
+    Args:
+        radius: Radius of the circle
+        distance: Distance from the point to the circle's CENTRE
+    """
+    return circles.circle_tangent_from_point(
+        ctx.deps.workspace, radius=radius, distance=distance
+    )
+
+
+@agent.tool
+def circle_through_points(
+    ctx: RunContext[Workspace], x1: float, y1: float, x2: float, y2: float, x3: float, y3: float
+) -> ToolResult:
+    """The circle through three points: the spot equally far from all three
+    (its centre) and that distance (its radius).
+
+    Args:
+        x1: x of the first point
+        y1: y of the first point
+        x2: x of the second point
+        y2: y of the second point
+        x3: x of the third point
+        y3: y of the third point
+    """
+    return circles.circle_through_points(ctx.deps.workspace, x1, y1, x2, y2, x3, y3)
+
+
+@agent.tool
 def polygon_area(ctx: RunContext[Workspace], points: list[list[float]]) -> ToolResult:
     """Exact area and perimeter of a polygon (triangle, rectangle, any straight-sided
     shape) from its corners. List the corners in order around the shape, as
@@ -171,9 +241,10 @@ def polygon_area(ctx: RunContext[Workspace], points: list[list[float]]) -> ToolR
 
 @agent.tool
 def shape_box(
-    ctx: RunContext[Workspace], width: float, height: float, x: float = 0, y: float = 0
+    ctx: RunContext[Workspace], width: float, height: float, x: float | None = None, y: float | None = None
 ) -> ToolResult:
     """A rectangle from its width and height, such as a wall, a door or a floor.
+    Only when width and height are given; for corner points use polygon_area.
     Returns its area. Use this when sizes are given; when corner points are given,
     use polygon_area instead.
 
@@ -202,6 +273,103 @@ def compose_shapes(ctx: RunContext[Workspace], parts: list[Part]) -> ToolResult:
         parts: Each shape id with "add" or "subtract", e.g. [{"shape_id": "S1", "op": "add"}]
     """
     return shapes.compose_shapes(ctx.deps.workspace, parts=parts)
+
+
+@agent.tool
+def shape_overlap(
+    ctx: RunContext[Workspace], shape_id_1: str, shape_id_2: str
+) -> ToolResult:
+    """The area that two shapes share. Build both shapes first (shape_box or
+    polygon_area), then pass their ids.
+
+    Args:
+        shape_id_1: Id of the first shape, e.g. "S1"
+        shape_id_2: Id of the second shape, e.g. "S2"
+    """
+    return shapes.shape_overlap(ctx.deps.workspace, shape_id_1, shape_id_2)
+
+
+@agent.tool
+def coverage(
+    ctx: RunContext[Workspace], area_id: str, radius: float,
+    center_x: float | None = None, center_y: float | None = None,
+) -> ToolResult:
+    """How much of a shape is NOT reached by a circle (Wi-Fi router, sprinkler).
+    Build the shape first, then pass its id.
+
+    Args:
+        area_id: Id of the shape, e.g. "S1"
+        radius: How far the router or sprinkler reaches
+        center_x: x of its position; leave out if it is in the middle of the shape
+        center_y: y of its position; leave out if it is in the middle of the shape
+    """
+    return shapes.coverage(ctx.deps.workspace, area_id, radius, center_x, center_y)
+
+
+@agent.tool
+def distance_midpoint(
+    ctx: RunContext[Workspace], x1: float, y1: float, x2: float, y2: float
+) -> ToolResult:
+    """Distance between two points and the midpoint between them.
+
+    Args:
+        x1: x of the first point
+        y1: y of the first point
+        x2: x of the second point
+        y2: y of the second point
+    """
+    return coordinates.distance_midpoint(ctx.deps.workspace, x1, y1, x2, y2)
+
+
+@agent.tool
+def line_through_points(
+    ctx: RunContext[Workspace], x1: float, y1: float, x2: float, y2: float
+) -> ToolResult:
+    """The straight line through two points: its equation, slope, y-intercept
+    and angle to the x-axis.
+
+    Args:
+        x1: x of the first point
+        y1: y of the first point
+        x2: x of the second point
+        y2: y of the second point
+    """
+    return coordinates.line_through_points(ctx.deps.workspace, x1, y1, x2, y2)
+
+
+@agent.tool
+def cuboid(
+    ctx: RunContext[Workspace], l: float, w: float, h: float  # noqa: E741
+) -> ToolResult:
+    """A 3D box (room, tank, brick): volume, surface area and diagonals.
+
+    Args:
+        l: Length
+        w: Width
+        h: Height
+    """
+    return solids.cuboid(ctx.deps.workspace, l=l, w=w, h=h)
+
+
+@agent.tool
+def cylinder(ctx: RunContext[Workspace], r: float, h: float) -> ToolResult:
+    """Volume and total surface area of a cylinder (can, pipe, round tank).
+
+    Args:
+        r: Radius (half the diameter)
+        h: Height
+    """
+    return solids.cylinder(ctx.deps.workspace, r=r, h=h)
+
+
+@agent.tool
+def sphere(ctx: RunContext[Workspace], r: float) -> ToolResult:
+    """Volume and surface area of a sphere (ball, globe).
+
+    Args:
+        r: Radius (half the diameter)
+    """
+    return solids.sphere(ctx.deps.workspace, r=r)
 
 
 def steps_from(messages: list[ModelMessage]) -> list[Step]:

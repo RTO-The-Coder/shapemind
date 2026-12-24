@@ -4,10 +4,10 @@ from shapemind.agent.models import REJECTED, Step
 from shapemind.present.cards import ENGLISH, number
 from shapemind.present.texts import Texts
 from shapemind.present.types import ToolCall
-from shapemind.tools import circles, geometry, shapes
+from shapemind.tools import circles, coordinates, geometry, shapes, solids
 
 
-TOOL_MODULES = [geometry, circles, shapes]  # each module declares its LIBRARY once
+TOOL_MODULES = [geometry, circles, shapes, coordinates, solids]  # each module declares its LIBRARY once
 
 
 def library_of(tool: str) -> str:
