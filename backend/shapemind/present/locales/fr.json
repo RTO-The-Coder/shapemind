@@ -6,6 +6,9 @@
         "decimal": ","
     },
     "tool": {
+        "count_pieces": "Nombre de pièces : {piece_width} × {piece_height}",
+        "count_pieces_area_id": "Nombre de pièces pour {area_id} : {piece_width} × {piece_height}",
+        "count_pieces_area_value": "Nombre de pièces pour une aire de {area_value} : {piece_width} × {piece_height}",
         "triangle_from_sas": "Triangle à partir de 2 côtés + angle : a={a} ; C={angle_c_deg}° ; b={b}",
         "triangle_from_sss": "Triangle à partir de 3 côtés : a={a} ; b={b} ; c={c}",
         "triangle_from_asa": "Triangle à partir de 2 angles + côté : A={angle_a_deg}°, c={c}, B={angle_b_deg}°",
@@ -34,6 +37,7 @@
         "coverage": "Couverture de {area_id}, portée={radius}"
     },
     "result": {
+        "count_pieces": "≈ {pieces} pièces, {pieces_with_spare} avec la marge (estimation)",
         "triangle_from_sas": "Triangle {id} créé · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} créé · aire ≈ {area}",
         "triangle_from_asa": "Triangle {id} créé · a ≈ {a}, b ≈ {b}",
@@ -59,6 +63,10 @@
         "coverage": "Forme {id} · non couvert ≈ {area} ({percent} %)"
     },
     "error": {
+        "pieces_one_area": "Donnez exactement une chose : une forme ou une aire.",
+        "unknown_unit": "Les unités doivent être mm, cm ou m.",
+        "unknown_area": "Cette forme n'existe pas.",
+        "pieces_positive": "Les dimensions doivent être supérieures à 0 et la marge au moins 0.",
         "sides_positive": "Les côtés doivent être supérieurs à 0.",
         "angle_range": "L'angle doit être compris entre 0° et 180°.",
         "sss_too_short": "{s1} + {s2} {sign} {longest} : la somme des deux plus petits côtés doit dépasser le plus grand.",
@@ -87,6 +95,8 @@
         "no_overlap": "{a} et {b} ne se recouvrent pas : l’aire commune est 0."
     },
     "card": {
+        "pieces": "Pièces",
+        "pieces_spare": "Avec la marge",
         "perimeter": "Périmètre",
         "overlap_area": "Aire commune",
         "not_covered": "Non couvert",
@@ -122,6 +132,7 @@
         "triangle": "Triangle {n}"
     },
     "title": {
+        "pieces": "Nombre de pièces",
         "polygon": "Polygone",
         "rectangle": "Rectangle",
         "combined": "Forme composée",

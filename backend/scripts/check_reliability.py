@@ -51,6 +51,7 @@ BOX = "shape_box"
 COMPOSE = "compose_shapes"
 OVERLAP = "shape_overlap"
 COVERAGE = "coverage"
+PIECES = "count_pieces"
 DISTANCE = "distance_midpoint"
 LINE = "line_through_points"
 CUBOID = "cuboid"
@@ -456,6 +457,24 @@ CASES = [
         [BOX, COVERAGE],
         {"percent": 0},
         ["0"],
+    ),
+    (
+        "My floor is 30 square metres. How many 50 × 50 cm tiles do I need, plus 10 % spare?",
+        [PIECES],
+        {"pieces": 120, "pieces_with_spare": 132},
+        ["132", "estimat"],
+    ),
+    (
+        "How many boards of 2 by 1 cover a rectangle of 10 by 6?",
+        [BOX, PIECES],
+        {"pieces": 30},
+        ["30"],
+    ),
+    (
+        "An L-shaped floor is made of a 6 × 4 m part and a 3 × 2 m part. How many 50 × 50 cm tiles do I need, plus 10 % spare?",
+        [BOX, BOX, COMPOSE, PIECES],
+        {"pieces": 120, "pieces_with_spare": 132},
+        ["132"],
     ),
 ]
 

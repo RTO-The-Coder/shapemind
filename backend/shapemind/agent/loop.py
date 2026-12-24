@@ -307,6 +307,30 @@ def coverage(
 
 
 @agent.tool
+def count_pieces(
+    ctx: RunContext[Workspace], piece_width: float, piece_height: float,
+    area_id: str | None = None, area_value: float | None = None, spare_pct: float = 0,
+    area_unit: Literal["mm", "cm", "m"] = "m", piece_unit: Literal["mm", "cm", "m"] = "m",
+) -> ToolResult:
+    """Estimate how many tiles, boards or other pieces cover an area.
+    Never calculate the area yourself or convert units. Say it is an estimate.
+
+    Args:
+        piece_width: Width of one piece, as the user gave it
+        piece_height: Height of one piece, as the user gave it
+        area_id: Id of a shape built earlier, e.g. "S1"
+        area_value: The area, only if the user gave it as one number
+        spare_pct: Extra percentage for waste, e.g. 10
+        area_unit: Unit of the shape or area
+        piece_unit: Unit of the piece sizes
+    """
+    return shapes.count_pieces(
+        ctx.deps.workspace, piece_width, piece_height, area_id, area_value,
+        spare_pct, area_unit, piece_unit,
+    )
+
+
+@agent.tool
 def distance_midpoint(
     ctx: RunContext[Workspace], x1: float, y1: float, x2: float, y2: float
 ) -> ToolResult:

@@ -116,11 +116,14 @@ def ssa_cards(step: Step, texts: Texts) -> list[ResultCard]:
 def used_shapes(steps: list[Step]) -> set[str]:
     """Shapes that went into a later result, e.g. the wall and door of a combined shape."""
     used: set[str] = set()
-    for step in (s for s in steps if s.result.ok):
+    for step in (s for s in steps if s.result.ok and s.tool != "count_pieces"):  # it draws nothing
         args = json.loads(step.arguments)
         used.update(p["shape_id"] for p in args.get("parts", []))
         used.update(args[k] for k in ("shape_id_1", "shape_id_2", "area_id") if k in args)
     return used
+
+
+PIECE_CARDS = [("card.pieces", "pieces"), ("card.pieces_spare", "pieces_with_spare")]
 
 
 def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
@@ -132,6 +135,12 @@ def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
             continue
         if step.tool == "triangle_from_ssa":
             result_cards.extend(ssa_cards(step, texts))
+            continue
+        if step.tool == "count_pieces":  # numbers only, no object id
+            result_cards.extend(
+                ResultCard(label=texts.get(label), value=number(step.result.values[name], "", texts))
+                for label, name in PIECE_CARDS
+            )
             continue
         for obj_id in (i for i in step.result.ids if i not in used):
             for label, names, unit in CARDS.get(step.tool, []):

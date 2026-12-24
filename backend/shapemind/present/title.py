@@ -15,6 +15,7 @@ TITLE_PARTS = {  # per tool: its title part's key in locales/*.json
     "compose_shapes": "title.combined",
     "shape_overlap": "title.overlap",
     "coverage": "title.coverage",
+    "count_pieces": "title.pieces",
     "distance_midpoint": "title.distance",
     "line_through_points": "title.line",
     "cuboid": "title.cuboid",

@@ -6,6 +6,9 @@
         "decimal": "."
     },
     "tool": {
+        "count_pieces": "Pieces: {piece_width} × {piece_height}",
+        "count_pieces_area_id": "Pieces for {area_id}: {piece_width} × {piece_height}",
+        "count_pieces_area_value": "Pieces for area {area_value}: {piece_width} × {piece_height}",
         "triangle_from_sas": "Triangle from 2 sides + angle: a={a}, C={angle_c_deg}°, b={b}",
         "triangle_from_sss": "Triangle from 3 sides: a={a}, b={b}, c={c}",
         "triangle_from_asa": "Triangle from 2 angles + side: A={angle_a_deg}°, c={c}, B={angle_b_deg}°",
@@ -34,6 +37,7 @@
         "coverage": "Coverage of {area_id}, reach={radius}"
     },
     "result": {
+        "count_pieces": "≈ {pieces} pieces, {pieces_with_spare} with spare (estimate)",
         "triangle_from_sas": "Triangle {id} created · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} created · area ≈ {area}",
         "triangle_from_asa": "Triangle {id} created · a ≈ {a}, b ≈ {b}",
@@ -59,6 +63,10 @@
         "coverage": "Shape {id} · not covered ≈ {area} ({percent} %)"
     },
     "error": {
+        "pieces_one_area": "Give exactly one: a shape or an area value.",
+        "unknown_unit": "Units must be mm, cm or m.",
+        "unknown_area": "That shape does not exist.",
+        "pieces_positive": "Sizes must be greater than 0 and spare at least 0.",
         "sides_positive": "Sides must be greater than 0.",
         "angle_range": "The angle must be between 0° and 180°.",
         "sss_too_short": "{s1} + {s2} {sign} {longest}: the two shorter sides must add up to more than the longest.",
@@ -87,6 +95,8 @@
         "no_overlap": "{a} and {b} do not overlap: the shared area is 0."
     },
     "card": {
+        "pieces": "Pieces",
+        "pieces_spare": "With spare",
         "perimeter": "Perimeter",
         "overlap_area": "Overlap area",
         "not_covered": "Not covered",
@@ -122,6 +132,7 @@
         "triangle": "Triangle {n}"
     },
     "title": {
+        "pieces": "Piece count",
         "polygon": "Polygon",
         "rectangle": "Rectangle",
         "combined": "Combined shape",

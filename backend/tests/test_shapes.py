@@ -6,6 +6,7 @@ from shapemind.tools.shapes import (
     shape_box,
     shape_overlap,
     coverage,
+    count_pieces,
 )
 from shapemind.tools.workspace import Workspace
 
@@ -197,3 +198,20 @@ def test_compose_cuts_two_unplaced_windows():
     parts = [{"shape_id": "S1", "op": "add"}, {"shape_id": "S2", "op": "subtract"}, {"shape_id": "S3", "op": "subtract"}]
 
     assert compose_shapes(ws, parts).values["S4.area"] == approx(72)
+
+
+def test_count_pieces_golden_values():  # spec 3.5: 30 m² floor, 50 × 50 cm tiles, 10 % spare
+    result = count_pieces(
+        Workspace(), 50, 50, area_value=30, spare_pct=10, piece_unit="cm"
+    )
+
+    assert result.values == {"area_m2": 30, "pieces": 120, "pieces_with_spare": 132}
+
+
+def test_count_pieces_rejects_a_triangle_id():
+    ws = Workspace()
+    ws.add("T", object())
+
+    result = count_pieces(ws, 1, 1, area_id="T1")
+
+    assert result.error_key == "unknown_area"

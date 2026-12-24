@@ -20,6 +20,7 @@ def library_of(tool: str) -> str:
 
 # tools with "one of these" inputs have one text per input
 VARIANTS = {
+    "count_pieces": ["area_id", "area_value"],
     "circle_measure": ["radius", "diameter"],
     "circle_chord": ["distance_from_centre", "central_angle_deg"],
 }
@@ -90,6 +91,9 @@ def result_line(step: Step, args: dict, texts: Texts) -> str:
         return texts.get(
             "result.triangle_from_ssa_two", ids=", ".join(result.ids), c=sides
         )
+    if step.tool == "count_pieces":  # numbers only, no object id
+        counts = {name: number(v, "", texts) for name, v in result.values.items()}
+        return texts.get("result.count_pieces", **counts)
     obj_id = result.ids[0]
     values = {  # "T1.c" → "c": "6,24"
         key.split(".")[1]: number(value, "", texts)
