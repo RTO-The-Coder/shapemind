@@ -54,6 +54,7 @@ COVERAGE = "coverage"
 PIECES = "count_pieces"
 DISTANCE = "distance_midpoint"
 LINE = "line_through_points"
+INTERSECT = "line_intersection"
 CUBOID = "cuboid"
 CYLINDER = "cylinder"
 SPHERE = "sphere"
@@ -313,6 +314,24 @@ CASES = [
         [LINE],
         {"angle": 45},
         ["45"],
+    ),
+    (
+        "Where do the line through (0, 0) and (4, 4) and the line through (0, 4) and (4, 0) cross?",
+        [INTERSECT],
+        {"x": 2, "y": 2},
+        ["2"],
+    ),
+    (
+        "Do the line through (0, 0) and (4, 4) and the line through (0, 1) and (4, 5) meet?",
+        [INTERSECT],
+        {"angle": 0},
+        ["parallel"],
+    ),
+    (
+        "What is the angle between the line through (0, 0) and (1, 3) and the line through (0, 1) and (1, 3)?",
+        [INTERSECT],
+        {"angle": 8.1301},
+        ["8.1"],
     ),
     (
         "What is the volume of a box 4 long, 3 wide and 5 high?",

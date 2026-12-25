@@ -94,6 +94,9 @@ def result_line(step: Step, args: dict, texts: Texts) -> str:
     if step.tool == "count_pieces":  # numbers only, no object id
         counts = {name: number(v, "", texts) for name, v in result.values.items()}
         return texts.get("result.count_pieces", **counts)
+    if step.tool == "line_intersection" and f"{result.ids[0]}.x" not in result.values:
+        kind = "same" if coordinates.SAME_LINE in result.warnings else "parallel"
+        return texts.get(f"result.line_intersection_{kind}")
     obj_id = result.ids[0]
     values = {  # "T1.c" → "c": "6,24"
         key.split(".")[1]: number(value, "", texts)

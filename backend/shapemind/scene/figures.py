@@ -105,11 +105,11 @@ def distance_figure(did: str, segment, v: dict, step: int, texts: Texts) -> list
     ]
 
 
-def line_figure(lid: str, line, step: int) -> list[Shape]:
+def line_figure(lid: str, line, step: int, start: int = 1) -> list[Shape]:
     """The two given points and the endless line through them."""
     points = [
         PointShape(id=f"{lid}.P{n}", x=float(p.x), y=float(p.y), label=f"P{n}", step=step)
-        for n, p in enumerate(line.points, start=1)
+        for n, p in enumerate(line.points, start=start)
     ]
     through = (points[0].id, points[1].id)
     return [*points, LineShape(id=f"{lid}.l", through=through, step=step)]
@@ -168,7 +168,7 @@ def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
 
 
 FIGURES = {"polygon_area", "shape_box", "compose_shapes", "shape_overlap", "coverage",
-           "distance_midpoint", "line_through_points", "cuboid", "cylinder", "sphere"}
+           "distance_midpoint", "line_through_points", "line_intersection", "cuboid", "cylinder", "sphere"}
 SOLIDS = {"cuboid": cuboid_figure, "cylinder": cylinder_figure, "sphere": sphere_figure}
 
 
@@ -197,4 +197,10 @@ def figure_shapes(step: Step, ws: Workspace, used: set[str], texts: Texts = ENGL
         return distance_figure(oid, obj, values, n, texts)
     if step.tool == "line_through_points":
         return line_figure(oid, obj, n)
+    if step.tool == "line_intersection":
+        second = step.result.ids[1]
+        shapes = [*line_figure(oid, obj, n), *line_figure(second, ws.get(second), n, start=3)]
+        if "x" in values:
+            shapes.append(PointShape(id=f"{oid}.X", x=values["x"], y=values["y"], label="X", step=n))
+        return shapes
     return SOLIDS[step.tool](oid, values, n, texts)

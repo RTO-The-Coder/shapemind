@@ -1,6 +1,10 @@
 from pytest import approx, mark
 
-from shapemind.tools.coordinates import distance_midpoint, line_through_points
+from shapemind.tools.coordinates import (
+    distance_midpoint,
+    line_intersection,
+    line_through_points,
+)
 from shapemind.tools.workspace import Workspace
 
 
@@ -78,3 +82,24 @@ def test_line_same_point():
 
     assert not result.ok
     assert result.error_key == "line_same_point"
+
+
+def test_lines_cross_at_a_point_with_the_smaller_angle():
+    r = line_intersection(Workspace(), 0, 0, 4, 4, 0, 4, 4, 0)
+    assert r.ok and r.ids == ["L1", "L2"]
+    assert r.values == approx({"L1.x": 2, "L1.y": 2, "L1.angle": 90})
+
+
+@mark.parametrize(
+    "second, warning",
+    [((0, 1, 4, 5), "never meet"), ((1, 1, 3, 3), "same line")],
+)
+def test_parallel_and_identical_lines_have_no_point(second, warning):
+    r = line_intersection(Workspace(), 0, 0, 4, 4, *second)
+    assert r.ok and r.values == {"L1.angle": 0.0}
+    assert warning in r.warnings[0]
+
+
+def test_line_intersection_needs_two_different_points():
+    r = line_intersection(Workspace(), 0, 0, 4, 4, 1, 1, 1, 1)
+    assert not r.ok and r.error_key == "line_same_point"

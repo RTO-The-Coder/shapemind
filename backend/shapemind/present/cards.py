@@ -28,6 +28,10 @@ CARDS = {
         ("card.angle", ["angle"], "°"),
         ("card.length", ["length"], ""),
     ],
+    "line_intersection": [
+        ("card.crossing_point", ["x", "y"], ""),
+        ("card.angle", ["angle"], "°"),
+    ],
     "cuboid": [
         ("card.volume", ["volume"], ""),
         ("card.surface", ["surface"], ""),

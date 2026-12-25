@@ -362,6 +362,30 @@ def line_through_points(
 
 
 @agent.tool
+def line_intersection(
+    ctx: RunContext[Workspace],
+    x1: float, y1: float, x2: float, y2: float,
+    x3: float, y3: float, x4: float, y4: float,
+) -> ToolResult:
+    """Where two straight lines cross and the angle between them, or that they
+    are parallel or the same line. Each line is given by two points on it.
+
+    Args:
+        x1: x of the first point on line 1
+        y1: y of the first point on line 1
+        x2: x of the second point on line 1
+        y2: y of the second point on line 1
+        x3: x of the first point on line 2
+        y3: y of the first point on line 2
+        x4: x of the second point on line 2
+        y4: y of the second point on line 2
+    """
+    return coordinates.line_intersection(
+        ctx.deps.workspace, x1, y1, x2, y2, x3, y3, x4, y4
+    )
+
+
+@agent.tool
 def cuboid(
     ctx: RunContext[Workspace], l: float, w: float, h: float  # noqa: E741
 ) -> ToolResult:

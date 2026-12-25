@@ -5,6 +5,7 @@ from shapemind.tools.result import ToolResult
 from shapemind.tools.workspace import Workspace
 
 LIBRARY = "sympy"  # the tool cards show this tag
+SAME_LINE = "The two lines are the same line: every point is shared."
 
 
 def _points(x1: float, y1: float, x2: float, y2: float) -> tuple[Point, Point]:
@@ -27,7 +28,9 @@ def distance_midpoint(
     p1, p2 = _points(x1, y1, x2, y2)
     distance = p1.distance(p2)
     mid = p1.midpoint(p2)
-    did = ws.add("D", Segment(p1, p2) if p1 != p2 else p1)  # one point: SymPy has no zero segment
+    did = ws.add(
+        "D", Segment(p1, p2) if p1 != p2 else p1
+    )  # one point: SymPy has no zero segment
 
     values = {
         f"{did}.distance": float(distance),
@@ -118,3 +121,50 @@ def _equation(slope, intercept) -> str:
     elif intercept < 0:
         text += f" - {_number(-intercept)}"
     return text
+
+
+def line_intersection(
+    ws: Workspace,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    x3: float,
+    y3: float,
+    x4: float,
+    y4: float,
+) -> ToolResult:
+    """Where the line through points 1 and 2 meets the line through points 3 and 4."""
+    p1, p2 = _points(x1, y1, x2, y2)
+    p3, p4 = _points(x3, y3, x4, y4)
+    if p1 == p2 or p3 == p4:
+        return ToolResult(
+            ok=False,
+            summary="No such line",
+            error="The two points are the same: a line needs two different points.",
+            error_key="line_same_point",
+        )
+
+    first, second = Line(p1, p2), Line(p3, p4)
+    a, b = ws.add("L", first), ws.add("L", second)
+    values, warnings = {f"{a}.angle": 0.0}, []
+
+    if first.is_parallel(second):
+        if first.contains(p3):
+            warnings = [SAME_LINE]
+        else:
+            warnings = ["The lines are parallel: they never meet."]
+        summary = f"Lines {a} and {b}: {warnings[0]}"
+    else:
+        point = first.intersection(second)[0]
+        angle = float(deg(first.smallest_angle_between(second)))
+        values = {
+            f"{a}.x": float(point.x),
+            f"{a}.y": float(point.y),
+            f"{a}.angle": angle,
+        }
+        summary = f"Lines {a} and {b} cross at ({float(point.x):g}, {float(point.y):g}) · angle ≈ {angle:.2f}°"
+
+    return ToolResult(
+        ok=True, summary=summary, values=values, ids=[a, b], warnings=warnings
+    )
