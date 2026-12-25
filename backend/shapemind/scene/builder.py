@@ -281,6 +281,11 @@ def viewport(shapes: list[Shape]) -> Viewport:
         if isinstance(s, CurveShape):
             xs += s.xs
             ys += s.ys
+        if isinstance(s, SegmentShape):
+            for end in (s.from_, s.to):
+                if not isinstance(end, str):  # a name means a point, already counted
+                    xs.append(end[0])
+                    ys.append(end[1])
         if isinstance(s, CircleShape):
             cx, cy = points[s.center] if isinstance(s.center, str) else s.center
             xs += [cx - s.radius, cx + s.radius]
