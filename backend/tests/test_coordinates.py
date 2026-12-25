@@ -4,6 +4,7 @@ from shapemind.tools.coordinates import (
     distance_midpoint,
     line_intersection,
     line_through_points,
+    point_to_line,
 )
 from shapemind.tools.workspace import Workspace
 
@@ -102,4 +103,22 @@ def test_parallel_and_identical_lines_have_no_point(second, warning):
 
 def test_line_intersection_needs_two_different_points():
     r = line_intersection(Workspace(), 0, 0, 4, 4, 1, 1, 1, 1)
+    assert not r.ok and r.error_key == "line_same_point"
+
+
+def test_point_to_line_distance_and_closest_point():
+    r = point_to_line(Workspace(), 0, 4, 0, 0, 4, 4)
+    assert r.ok and r.ids == ["L1"]
+    assert r.values == approx({"L1.distance": 2.828427, "L1.foot_x": 2, "L1.foot_y": 2})
+    assert r.exact == {"L1.distance": "2·√2"}
+
+
+def test_point_on_the_line_has_distance_zero_with_warning():
+    r = point_to_line(Workspace(), 3, 3, 0, 0, 4, 4)
+    assert r.ok and r.values["L1.distance"] == 0
+    assert "on the line" in r.warnings[0]
+
+
+def test_point_to_line_needs_two_different_line_points():
+    r = point_to_line(Workspace(), 0, 4, 1, 1, 1, 1)
     assert not r.ok and r.error_key == "line_same_point"

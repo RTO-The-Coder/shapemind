@@ -17,7 +17,7 @@ GROUP_TOOLS: dict[Group, set[str]] = {  # a new tool must be added here
     },
     "circles": {"circle_measure", "circle_sector", "circle_chord", "circle_tangent_from_point", "circle_through_points"},
     "shapes": {"polygon_area", "shape_box", "compose_shapes", "shape_overlap", "coverage", "count_pieces"},
-    "coordinates": {"distance_midpoint", "line_through_points", "line_intersection"},
+    "coordinates": {"distance_midpoint", "line_through_points", "line_intersection", "point_to_line"},
     "solids": {"cuboid", "cylinder", "sphere"},
 }
 
@@ -25,7 +25,7 @@ PROMPT = """Say which tool groups are needed to answer the geometry question. Us
 triangles: a triangle given by side lengths or angles, and its circumcircle
 circles: a flat circle (never a sphere or ball): from its radius or diameter, its sector, chord or tangent; or the circle (or spot) equally far from three points
 shapes: a shape given by corner points (also a triangle), rectangles, areas combined, cut out or overlapping, or how much of an area a router or sprinkler reaches, or how many tiles or pieces cover an area
-coordinates: the distance, midpoint or straight line between two points, or where two lines cross (never a circle)
+coordinates: the distance, midpoint or straight line between two points, where two lines cross, or how far a point is from a line (never a circle)
 solids: 3D bodies such as a box, room, tank, can, cylinder, ball, sphere or globe: volume, surface area, diagonals
 If the points are corners of a shape, choose shapes, whatever the shape is called."""
 

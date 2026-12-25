@@ -386,6 +386,24 @@ def line_intersection(
 
 
 @agent.tool
+def point_to_line(
+    ctx: RunContext[Workspace], px: float, py: float, x1: float, y1: float, x2: float, y2: float
+) -> ToolResult:
+    """Shortest (perpendicular) distance from a point to the straight line
+    through two other points, and the closest point on that line.
+
+    Args:
+        px: x of the point to measure from
+        py: y of the point to measure from
+        x1: x of the first point on the line
+        y1: y of the first point on the line
+        x2: x of the second point on the line
+        y2: y of the second point on the line
+    """
+    return coordinates.point_to_line(ctx.deps.workspace, px, py, x1, y1, x2, y2)
+
+
+@agent.tool
 def cuboid(
     ctx: RunContext[Workspace], l: float, w: float, h: float  # noqa: E741
 ) -> ToolResult:

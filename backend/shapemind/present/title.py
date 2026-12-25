@@ -19,6 +19,7 @@ TITLE_PARTS = {  # per tool: its title part's key in locales/*.json
     "distance_midpoint": "title.distance",
     "line_through_points": "title.line",
     "line_intersection": "title.intersection",
+    "point_to_line": "title.point_line",
     "cuboid": "title.cuboid",
     "cylinder": "title.cylinder",
     "sphere": "title.sphere",

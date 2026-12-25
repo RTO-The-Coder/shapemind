@@ -55,6 +55,7 @@ PIECES = "count_pieces"
 DISTANCE = "distance_midpoint"
 LINE = "line_through_points"
 INTERSECT = "line_intersection"
+TO_LINE = "point_to_line"
 CUBOID = "cuboid"
 CYLINDER = "cylinder"
 SPHERE = "sphere"
@@ -332,6 +333,24 @@ CASES = [
         [INTERSECT],
         {"angle": 8.1301},
         ["8.1"],
+    ),
+    (
+        "How far is the point (0, 4) from the line through (0, 0) and (4, 4)?",
+        [TO_LINE],
+        {"distance": 2.8284},
+        ["2.8"],
+    ),
+    (
+        "A straight road runs through (0, 0) and (10, 0). A house stands at (3, 7). How far is the house from the road?",
+        [TO_LINE],
+        {"distance": 7},
+        ["7"],
+    ),
+    (
+        "Which point on the line through (3, 0) and (3, 1) is closest to the point (2, 5)?",
+        [TO_LINE],
+        {"foot_x": 3, "foot_y": 5},
+        ["3", "5"],
     ),
     (
         "What is the volume of a box 4 long, 3 wide and 5 high?",

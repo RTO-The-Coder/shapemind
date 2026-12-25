@@ -168,3 +168,43 @@ def line_intersection(
     return ToolResult(
         ok=True, summary=summary, values=values, ids=[a, b], warnings=warnings
     )
+
+
+def point_to_line(
+    ws: Workspace, px: float, py: float, x1: float, y1: float, x2: float, y2: float
+) -> ToolResult:
+    """Shortest distance from (px, py) to the line through two points, and the closest point."""
+    p1, p2 = _points(x1, y1, x2, y2)
+    if p1 == p2:
+        return ToolResult(
+            ok=False,
+            summary="No such line",
+            error="The two points are the same: a line needs two different points.",
+            error_key="line_same_point",
+        )
+
+    point, _ = _points(px, py, px, py)
+    line = Line(p1, p2)
+    lid = ws.add("L", line)
+    foot = line.projection(point)  # where the perpendicular from the point lands
+    distance = point.distance(foot)
+
+    exact = {}
+    text = exact_text(expr=distance)
+    if text:
+        exact[f"{lid}.distance"] = text
+
+    return ToolResult(
+        ok=True,
+        summary=f"Distance to line {lid} ≈ {float(distance):.2f} · closest point ({float(foot.x):g}, {float(foot.y):g})",
+        values={
+            f"{lid}.distance": float(distance),
+            f"{lid}.foot_x": float(foot.x),
+            f"{lid}.foot_y": float(foot.y),
+        },
+        exact=exact,
+        ids=[lid],
+        warnings=["The point is on the line: the distance is 0."]
+        if distance == 0
+        else [],
+    )

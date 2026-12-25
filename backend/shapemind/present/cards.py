@@ -32,6 +32,10 @@ CARDS = {
         ("card.crossing_point", ["x", "y"], ""),
         ("card.angle", ["angle"], "°"),
     ],
+    "point_to_line": [
+        ("card.distance", ["distance"], ""),
+        ("card.closest_point", ["foot_x", "foot_y"], ""),
+    ],
     "cuboid": [
         ("card.volume", ["volume"], ""),
         ("card.surface", ["surface"], ""),
