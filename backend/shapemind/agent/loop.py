@@ -452,6 +452,18 @@ def sphere(ctx: RunContext[Workspace], r: float) -> ToolResult:
     return solids.sphere(ctx.deps.workspace, r=r)
 
 
+@agent.tool
+def cone(ctx: RunContext[Workspace], r: float, h: float) -> ToolResult:
+    """Volume, slant height and surfaces of a cone (ice-cream cone, cone roof, funnel).
+    "lateral" is the side only, such as the wafer or the roof; "surface" includes the base.
+
+    Args:
+        r: Base radius (half the diameter)
+        h: Height, straight up from the base to the tip
+    """
+    return solids.cone(ctx.deps.workspace, r=r, h=h)
+
+
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
     """One Step per tool call: what the model asked for, paired with what our tool returned."""
     calls: dict[str, ToolCallPart] = {}  # tool_call_id → the model's request

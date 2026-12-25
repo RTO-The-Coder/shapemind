@@ -72,3 +72,19 @@ def sphere(ws: Workspace, r: float) -> ToolResult:
     R = Rational(str(r))
     formulas = {"volume": Rational(4, 3) * pi * R**3, "surface": 4 * pi * R**2}
     return _solid_result(ws, "sphere", {"r": R}, formulas, list(formulas))
+
+
+def cone(ws: Workspace, r: float, h: float) -> ToolResult:
+    """Volume, slant height and surfaces of a cone with base radius r and height h."""
+    if r <= 0 or h <= 0:
+        return _sizes_error()
+
+    R, H = Rational(str(r)), Rational(str(h))
+    slant = sqrt(R**2 + H**2)
+    formulas = {
+        "volume": pi * R**2 * H / 3,
+        "slant": slant,
+        "lateral": pi * R * slant,  # the side only, without the base
+        "surface": pi * R * (slant + R),  # with the base
+    }
+    return _solid_result(ws, "cone", {"r": R, "h": H}, formulas, list(formulas))

@@ -6,6 +6,7 @@
         "decimal": ","
     },
     "tool": {
+        "cone": "Kegel: Radius={r}, Höhe={h}",
         "count_pieces": "Stückzahl: {piece_width} × {piece_height}",
         "count_pieces_area_id": "Stückzahl für {area_id}: {piece_width} × {piece_height}",
         "count_pieces_area_value": "Stückzahl für Fläche {area_value}: {piece_width} × {piece_height}",
@@ -40,6 +41,7 @@
         "coverage": "Abdeckung von {area_id}, Reichweite={radius}"
     },
     "result": {
+        "cone": "Kegel {id} · Volumen ≈ {volume}, Mantelfläche ≈ {lateral}",
         "count_pieces": "≈ {pieces} Stück, {pieces_with_spare} mit Reserve (Schätzung)",
         "triangle_from_sas": "Dreieck {id} erstellt · c ≈ {c}",
         "triangle_from_sss": "Dreieck {id} erstellt · Flächeninhalt ≈ {area}",
@@ -105,6 +107,8 @@
         "no_overlap": "{a} und {b} überlappen sich nicht: Die gemeinsame Fläche ist 0."
     },
     "card": {
+        "slant": "Mantellinie",
+        "side_surface": "Mantelfläche",
         "pieces": "Stückzahl",
         "pieces_spare": "Mit Reserve",
         "perimeter": "Umfang",
@@ -155,6 +159,7 @@
         "general": "Allgemeines Viereck"
     },
     "title": {
+        "cone": "Kegel",
         "pieces": "Stückzahl",
         "polygon": "Vieleck",
         "rectangle": "Rechteck",

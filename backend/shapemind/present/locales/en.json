@@ -6,6 +6,7 @@
         "decimal": "."
     },
     "tool": {
+        "cone": "Cone: radius={r}, height={h}",
         "count_pieces": "Pieces: {piece_width} × {piece_height}",
         "count_pieces_area_id": "Pieces for {area_id}: {piece_width} × {piece_height}",
         "count_pieces_area_value": "Pieces for area {area_value}: {piece_width} × {piece_height}",
@@ -40,6 +41,7 @@
         "coverage": "Coverage of {area_id}, reach={radius}"
     },
     "result": {
+        "cone": "Cone {id} · volume ≈ {volume}, side surface ≈ {lateral}",
         "count_pieces": "≈ {pieces} pieces, {pieces_with_spare} with spare (estimate)",
         "triangle_from_sas": "Triangle {id} created · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} created · area ≈ {area}",
@@ -105,6 +107,8 @@
         "no_overlap": "{a} and {b} do not overlap: the shared area is 0."
     },
     "card": {
+        "slant": "Slant height",
+        "side_surface": "Side surface",
         "pieces": "Pieces",
         "pieces_spare": "With spare",
         "perimeter": "Perimeter",
@@ -155,6 +159,7 @@
         "general": "General quadrilateral"
     },
     "title": {
+        "cone": "Cone",
         "pieces": "Piece count",
         "polygon": "Polygon",
         "rectangle": "Rectangle",

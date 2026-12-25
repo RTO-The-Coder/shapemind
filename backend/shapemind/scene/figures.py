@@ -155,6 +155,21 @@ def cylinder_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
     ]
 
 
+def cone_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
+    """An ellipse for the base, two sides to the tip and the dashed height."""
+    r, h = v["r"], v["h"]
+    gap = 0.07 * max(2 * r, h)
+    return [
+        curve(bid, "bottom", ellipse(0, 0, r, 0.3 * r), step),
+        SegmentShape(id=f"{bid}.left", from_=(-r, 0), to=(0, h), step=step),
+        SegmentShape(id=f"{bid}.right", from_=(r, 0), to=(0, h), step=step),
+        SegmentShape(id=f"{bid}.H", from_=(0, 0), to=(0, h), dashed=True, step=step),
+        SegmentShape(id=f"{bid}.R", from_=(0, 0), to=(r, 0), role="secondary", step=step),
+        text_at(bid, "r", (r / 2, -0.3 * r - gap), f"r = {number(r, '', texts)}", step),
+        text_at(bid, "h", (gap, h / 2), f"h = {number(h, '', texts)}", step),
+    ]
+
+
 def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
     """A circle with its equator and one radius."""
     r, o = v["r"], f"{bid}.O"
@@ -168,8 +183,8 @@ def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
 
 
 FIGURES = {"polygon_area", "shape_box", "compose_shapes", "shape_overlap", "coverage",
-           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "classify_quadrilateral", "cuboid", "cylinder", "sphere"}
-SOLIDS = {"cuboid": cuboid_figure, "cylinder": cylinder_figure, "sphere": sphere_figure}
+           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "classify_quadrilateral", "cuboid", "cylinder", "sphere", "cone"}
+SOLIDS = {"cuboid": cuboid_figure, "cylinder": cylinder_figure, "sphere": sphere_figure, "cone": cone_figure}
 
 
 def figure_shapes(step: Step, ws: Workspace, used: set[str], texts: Texts = ENGLISH) -> list[Shape]:

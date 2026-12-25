@@ -6,6 +6,7 @@
         "decimal": ","
     },
     "tool": {
+        "cone": "Cône : rayon={r}, hauteur={h}",
         "count_pieces": "Nombre de pièces : {piece_width} × {piece_height}",
         "count_pieces_area_id": "Nombre de pièces pour {area_id} : {piece_width} × {piece_height}",
         "count_pieces_area_value": "Nombre de pièces pour une aire de {area_value} : {piece_width} × {piece_height}",
@@ -40,6 +41,7 @@
         "coverage": "Couverture de {area_id}, portée={radius}"
     },
     "result": {
+        "cone": "Cône {id} · volume ≈ {volume}, aire latérale ≈ {lateral}",
         "count_pieces": "≈ {pieces} pièces, {pieces_with_spare} avec la marge (estimation)",
         "triangle_from_sas": "Triangle {id} créé · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} créé · aire ≈ {area}",
@@ -105,6 +107,8 @@
         "no_overlap": "{a} et {b} ne se recouvrent pas : l’aire commune est 0."
     },
     "card": {
+        "slant": "Génératrice",
+        "side_surface": "Aire latérale",
         "pieces": "Pièces",
         "pieces_spare": "Avec la marge",
         "perimeter": "Périmètre",
@@ -155,6 +159,7 @@
         "general": "Quadrilatère quelconque"
     },
     "title": {
+        "cone": "Cône",
         "pieces": "Nombre de pièces",
         "polygon": "Polygone",
         "rectangle": "Rectangle",

@@ -57,6 +57,7 @@ LINE = "line_through_points"
 INTERSECT = "line_intersection"
 TO_LINE = "point_to_line"
 QUAD = "classify_quadrilateral"
+CONE = "cone"
 CUBOID = "cuboid"
 CYLINDER = "cylinder"
 SPHERE = "sphere"
@@ -370,6 +371,18 @@ CASES = [
         [QUAD],
         {"is_rectangle": 1, "A": 90},
         ["90"],
+    ),
+    (
+        "An ice-cream cone is 10 cm tall with a 3 cm radius at the top. How much ice cream fits inside, and how much wafer is it made of?",
+        [CONE],
+        {"volume": 94.2478, "lateral": 98.3975},
+        ["94", "98"],
+    ),
+    (
+        "A cone has radius 5 and height 12. What is its slant height and its total surface area?",
+        [CONE],
+        {"slant": 13, "surface": 282.7433},
+        ["13", "282"],
     ),
     (
         "What is the volume of a box 4 long, 3 wide and 5 high?",

@@ -40,6 +40,12 @@ CARDS = {
         ("card.angles", ["A", "B", "C", "D"], "°"),
         ("card.diagonals", ["p", "q"], ""),
     ],
+    "cone": [
+        ("card.volume", ["volume"], ""),
+        ("card.slant", ["slant"], ""),
+        ("card.side_surface", ["lateral"], ""),
+        ("card.surface", ["surface"], ""),
+    ],
     "cuboid": [
         ("card.volume", ["volume"], ""),
         ("card.surface", ["surface"], ""),

@@ -1,6 +1,6 @@
 from pytest import approx, mark
 
-from shapemind.tools.solids import cuboid, cylinder, sphere
+from shapemind.tools.solids import cone, cuboid, cylinder, sphere
 from shapemind.tools.workspace import Workspace
 
 
@@ -53,3 +53,17 @@ def test_sizes_must_be_positive(tool, sizes):
 
     assert not result.ok
     assert result.error_key == "sizes_positive"
+
+
+def test_cone_ice_cream():
+    r = cone(Workspace(), 3, 10)
+    assert r.ok
+    assert r.values["B1.volume"] == approx(94.2478, abs=1e-4)
+    assert r.values["B1.slant"] == approx(10.4403, abs=1e-4)
+    assert r.values["B1.lateral"] == approx(98.3975, abs=1e-4)
+    assert r.values["B1.surface"] == approx(126.6719, abs=1e-4)
+    assert r.exact["B1.volume"] == "30·π"
+
+
+def test_cone_needs_positive_sizes():
+    assert cone(Workspace(), 0, 10).error_key == "sizes_positive"
