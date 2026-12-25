@@ -170,6 +170,37 @@ def cone_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
     ]
 
 
+def moved(shape: Shape, dx: float, dy: float) -> Shape:
+    """A copy of a shape, shifted. Point names like "B1.O" follow their point."""
+    if shape.type == "curve":
+        return shape.model_copy(update={"xs": [x + dx for x in shape.xs], "ys": [y + dy for y in shape.ys]})
+    if shape.type == "segment":
+        ends = {"from_": shape.from_, "to": shape.to}
+        return shape.model_copy(update={k: (p[0] + dx, p[1] + dy) for k, p in ends.items() if not isinstance(p, str)})
+    if shape.type in ("point", "text"):
+        return shape.model_copy(update={"x": shape.x + dx, "y": shape.y + dy})
+    return shape
+
+
+def composite_figure(cid: str, args: dict, ws: Workspace, step: int, texts: Texts) -> list[Shape]:
+    """The added solids stacked bottom to top; a cut-out one is drawn inside, from the floor."""
+    shapes: list[Shape] = []
+    top = 0.0
+    for i, part in enumerate(args["parts"]):
+        solid = ws.get(part["shape_id"])
+        v = {k: float(x) for k, x in solid.items() if k not in ("kind", "volume")}
+        kind, name = solid["kind"], f"{cid}.{i}"
+        if kind not in SOLIDS:  # a composite used as a part has no drawing of its own
+            continue
+        base = top if part["op"] == "add" else 0.0
+        dx = -v["l"] / 2 if kind == "cuboid" else 0.0  # the others are centred already
+        dy = base + (v["r"] if kind == "sphere" else 0.0)
+        shapes += [moved(s, dx, dy) for s in SOLIDS[kind](name, v, step, texts)]
+        if part["op"] == "add":
+            top += 2 * v["r"] if kind == "sphere" else v["h"]
+    return shapes
+
+
 def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
     """A circle with its equator and one radius."""
     r, o = v["r"], f"{bid}.O"
@@ -183,7 +214,7 @@ def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
 
 
 FIGURES = {"polygon_area", "shape_box", "compose_shapes", "shape_overlap", "coverage",
-           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "classify_quadrilateral", "cuboid", "cylinder", "sphere", "cone"}
+           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "classify_quadrilateral", "cuboid", "cylinder", "sphere", "cone", "composite_solid"}
 SOLIDS = {"cuboid": cuboid_figure, "cylinder": cylinder_figure, "sphere": sphere_figure, "cone": cone_figure}
 
 
@@ -232,4 +263,6 @@ def figure_shapes(step: Step, ws: Workspace, used: set[str], texts: Texts = ENGL
         if "x" in values:
             shapes.append(PointShape(id=f"{oid}.X", x=values["x"], y=values["y"], label="X", step=n))
         return shapes
+    if step.tool == "composite_solid":
+        return composite_figure(oid, args, ws, n, texts)
     return SOLIDS[step.tool](oid, values, n, texts)

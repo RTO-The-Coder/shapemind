@@ -7,6 +7,7 @@
     },
     "tool": {
         "cone": "Cône : rayon={r}, hauteur={h}",
+        "composite_solid": "Assembler des solides : {parts}",
         "count_pieces": "Nombre de pièces : {piece_width} × {piece_height}",
         "count_pieces_area_id": "Nombre de pièces pour {area_id} : {piece_width} × {piece_height}",
         "count_pieces_area_value": "Nombre de pièces pour une aire de {area_value} : {piece_width} × {piece_height}",
@@ -42,6 +43,7 @@
     },
     "result": {
         "cone": "Cône {id} · volume ≈ {volume}, aire latérale ≈ {lateral}",
+        "composite_solid": "Solide {id} · volume ≈ {volume}",
         "count_pieces": "≈ {pieces} pièces, {pieces_with_spare} avec la marge (estimation)",
         "triangle_from_sas": "Triangle {id} créé · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} créé · aire ≈ {area}",
@@ -73,6 +75,9 @@
         "coverage": "Forme {id} · non couvert ≈ {area} ({percent} %)"
     },
     "error": {
+        "composite_no_parts": "Aucune partie à assembler.",
+        "composite_unknown": "Il n'y a pas de solide {id}.",
+        "composite_empty": "Il ne reste aucun volume après la découpe.",
         "pieces_one_area": "Donnez exactement une chose : une forme ou une aire.",
         "unknown_unit": "Les unités doivent être mm, cm ou m.",
         "unknown_area": "Cette forme n'existe pas.",
@@ -160,6 +165,7 @@
     },
     "title": {
         "cone": "Cône",
+        "composite": "Solide composé",
         "pieces": "Nombre de pièces",
         "polygon": "Polygone",
         "rectangle": "Rectangle",

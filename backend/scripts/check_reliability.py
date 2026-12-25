@@ -58,6 +58,7 @@ INTERSECT = "line_intersection"
 TO_LINE = "point_to_line"
 QUAD = "classify_quadrilateral"
 CONE = "cone"
+COMPOSITE = "composite_solid"
 CUBOID = "cuboid"
 CYLINDER = "cylinder"
 SPHERE = "sphere"
@@ -383,6 +384,18 @@ CASES = [
         [CONE],
         {"slant": 13, "surface": 282.7433},
         ["13", "282"],
+    ),
+    (
+        "A grain silo is a cylinder with a 3 m radius and 10 m height, with a cone roof 2 m high. How much grain fits inside?",
+        [CYLINDER, CONE, COMPOSITE],
+        {"volume": 301.5929},
+        ["301"],
+    ),
+    (
+        "A cube with side 10 has a round hole of radius 2 drilled straight through it. What volume is left?",
+        [CUBOID, CYLINDER, COMPOSITE],
+        {"volume": 874.3363},
+        ["874"],
     ),
     (
         "What is the volume of a box 4 long, 3 wide and 5 high?",

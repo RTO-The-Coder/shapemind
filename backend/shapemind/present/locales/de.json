@@ -7,6 +7,7 @@
     },
     "tool": {
         "cone": "Kegel: Radius={r}, Höhe={h}",
+        "composite_solid": "Körper zusammensetzen: {parts}",
         "count_pieces": "Stückzahl: {piece_width} × {piece_height}",
         "count_pieces_area_id": "Stückzahl für {area_id}: {piece_width} × {piece_height}",
         "count_pieces_area_value": "Stückzahl für Fläche {area_value}: {piece_width} × {piece_height}",
@@ -42,6 +43,7 @@
     },
     "result": {
         "cone": "Kegel {id} · Volumen ≈ {volume}, Mantelfläche ≈ {lateral}",
+        "composite_solid": "Körper {id} · Volumen ≈ {volume}",
         "count_pieces": "≈ {pieces} Stück, {pieces_with_spare} mit Reserve (Schätzung)",
         "triangle_from_sas": "Dreieck {id} erstellt · c ≈ {c}",
         "triangle_from_sss": "Dreieck {id} erstellt · Flächeninhalt ≈ {area}",
@@ -73,6 +75,9 @@
         "coverage": "Form {id} · nicht abgedeckt ≈ {area} ({percent} %)"
     },
     "error": {
+        "composite_no_parts": "Keine Teile zum Zusammensetzen.",
+        "composite_unknown": "Es gibt keinen Körper {id}.",
+        "composite_empty": "Nach dem Ausschneiden bleibt kein Volumen.",
         "pieces_one_area": "Genau eines angeben: eine Form oder einen Flächenwert.",
         "unknown_unit": "Einheiten müssen mm, cm oder m sein.",
         "unknown_area": "Diese Form gibt es nicht.",
@@ -160,6 +165,7 @@
     },
     "title": {
         "cone": "Kegel",
+        "composite": "Zusammengesetzter Körper",
         "pieces": "Stückzahl",
         "polygon": "Vieleck",
         "rectangle": "Rechteck",

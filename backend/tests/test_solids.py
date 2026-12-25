@@ -1,6 +1,6 @@
 from pytest import approx, mark
 
-from shapemind.tools.solids import cone, cuboid, cylinder, sphere
+from shapemind.tools.solids import composite_solid, cone, cuboid, cylinder, sphere
 from shapemind.tools.workspace import Workspace
 
 
@@ -67,3 +67,23 @@ def test_cone_ice_cream():
 
 def test_cone_needs_positive_sizes():
     assert cone(Workspace(), 0, 10).error_key == "sizes_positive"
+
+
+def test_silo_is_cylinder_plus_cone():
+    ws = Workspace()
+    cylinder(ws, 3, 10)
+    cone(ws, 3, 2)
+    r = composite_solid(ws, [{"shape_id": "B1", "op": "add"}, {"shape_id": "B2", "op": "add"}])
+    assert r.ok and r.ids == ["B3"]
+    assert r.values["B3.volume"] == approx(301.5929, abs=1e-4)
+    assert r.exact["B3.volume"] == "96·π"
+
+
+def test_composite_errors():
+    ws = Workspace()
+    cuboid(ws, 1, 1, 1)
+    cuboid(ws, 2, 2, 2)
+    assert composite_solid(ws, []).error_key == "composite_no_parts"
+    assert composite_solid(ws, [{"shape_id": "B9", "op": "add"}]).error_key == "composite_unknown"
+    cut = [{"shape_id": "B1", "op": "add"}, {"shape_id": "B2", "op": "subtract"}]
+    assert composite_solid(ws, cut).error_key == "composite_empty"

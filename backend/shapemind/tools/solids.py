@@ -20,7 +20,9 @@ def _solid_result(
     ws: Workspace, kind: str, sizes: dict, formulas: dict, exact_names: list[str]
 ) -> ToolResult:
     """Store the solid under B…, name its values B1.volume …, add short exact forms."""
-    bid = ws.add("B", {"kind": kind, **sizes})  # no SymPy 3D solid: store its sizes
+    bid = ws.add(  # no SymPy 3D solid: store its sizes, and the volume for composite_solid
+        "B", {"kind": kind, **sizes, "volume": formulas["volume"]}
+    )
     solid_values = {**sizes, **formulas}
     values = {f"{bid}.{name}": float(v) for name, v in solid_values.items()}
 
@@ -88,3 +90,35 @@ def cone(ws: Workspace, r: float, h: float) -> ToolResult:
         "surface": pi * R * (slant + R),  # with the base
     }
     return _solid_result(ws, "cone", {"r": R, "h": H}, formulas, list(formulas))
+
+
+def composite_solid(ws: Workspace, parts: list[dict]) -> ToolResult:
+    """Volume of solids added together or cut out, e.g. a silo: cylinder + cone roof."""
+    if not parts:
+        return ToolResult(ok=False, summary="Invalid input", error="Give at least one part.",
+                          error_key="composite_no_parts")
+    total = 0
+    for part in parts:
+        solid = ws.get(part["shape_id"]) if part["shape_id"].startswith("B") else None
+        if solid is None:
+            return ToolResult(
+                ok=False,
+                summary="Unknown solid",
+                error=f"There is no solid {part['shape_id']}. Make it first.",
+                error_key="composite_unknown",
+                error_args={"id": part["shape_id"]},
+            )
+        total += solid["volume"] if part["op"] == "add" else -solid["volume"]
+    if total <= 0:
+        return ToolResult(ok=False, summary="Nothing left", error="The cut-out parts leave no volume.",
+                          error_key="composite_empty")
+
+    cid = ws.add("B", {"kind": "composite", "volume": total})
+    text = exact_text(expr=total)
+    return ToolResult(
+        ok=True,
+        summary=f"Composite solid {cid} · volume ≈ {float(total):.2f}",
+        values={f"{cid}.volume": float(total)},
+        exact={f"{cid}.volume": text} if text else {},
+        ids=[cid],
+    )

@@ -464,6 +464,18 @@ def cone(ctx: RunContext[Workspace], r: float, h: float) -> ToolResult:
     return solids.cone(ctx.deps.workspace, r=r, h=h)
 
 
+@agent.tool
+def composite_solid(ctx: RunContext[Workspace], parts: list[Part]) -> ToolResult:
+    """Volume of a solid made of other solids, such as a silo (cylinder plus cone roof)
+    or a block with a hole. First make every part with cuboid, cylinder, cone or
+    sphere, one call for each part. Then call this with their ids.
+
+    Args:
+        parts: Each solid id with "add" or "subtract", e.g. [{"shape_id": "B1", "op": "add"}]
+    """
+    return solids.composite_solid(ctx.deps.workspace, parts=parts)
+
+
 def steps_from(messages: list[ModelMessage]) -> list[Step]:
     """One Step per tool call: what the model asked for, paired with what our tool returned."""
     calls: dict[str, ToolCallPart] = {}  # tool_call_id → the model's request

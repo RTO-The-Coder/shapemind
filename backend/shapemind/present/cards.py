@@ -46,6 +46,7 @@ CARDS = {
         ("card.side_surface", ["lateral"], ""),
         ("card.surface", ["surface"], ""),
     ],
+    "composite_solid": [("card.volume", ["volume"], "")],
     "cuboid": [
         ("card.volume", ["volume"], ""),
         ("card.surface", ["surface"], ""),

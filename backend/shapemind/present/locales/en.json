@@ -7,6 +7,7 @@
     },
     "tool": {
         "cone": "Cone: radius={r}, height={h}",
+        "composite_solid": "Combine solids: {parts}",
         "count_pieces": "Pieces: {piece_width} × {piece_height}",
         "count_pieces_area_id": "Pieces for {area_id}: {piece_width} × {piece_height}",
         "count_pieces_area_value": "Pieces for area {area_value}: {piece_width} × {piece_height}",
@@ -42,6 +43,7 @@
     },
     "result": {
         "cone": "Cone {id} · volume ≈ {volume}, side surface ≈ {lateral}",
+        "composite_solid": "Solid {id} · volume ≈ {volume}",
         "count_pieces": "≈ {pieces} pieces, {pieces_with_spare} with spare (estimate)",
         "triangle_from_sas": "Triangle {id} created · c ≈ {c}",
         "triangle_from_sss": "Triangle {id} created · area ≈ {area}",
@@ -73,6 +75,9 @@
         "coverage": "Shape {id} · not covered ≈ {area} ({percent} %)"
     },
     "error": {
+        "composite_no_parts": "No parts to combine.",
+        "composite_unknown": "There is no solid {id}.",
+        "composite_empty": "The cut-out parts leave no volume.",
         "pieces_one_area": "Give exactly one: a shape or an area value.",
         "unknown_unit": "Units must be mm, cm or m.",
         "unknown_area": "That shape does not exist.",
@@ -160,6 +165,7 @@
     },
     "title": {
         "cone": "Cone",
+        "composite": "Composite solid",
         "pieces": "Piece count",
         "polygon": "Polygon",
         "rectangle": "Rectangle",
