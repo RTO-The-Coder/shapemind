@@ -3,7 +3,7 @@ import math
 from shapely import Polygon as ShapelyPolygon
 from shapely import affinity, box, union_all
 from shapely import Point as ShapelyPoint, get_coordinates
-from sympy import Point, Polygon, Rational
+from sympy import Point, Polygon, Rational, sqrt
 
 from shapemind.tools.exact import exact_text
 from shapemind.tools.result import ToolResult
@@ -321,4 +321,85 @@ def count_pieces(
         f"{total} with {spare_pct:g} % spare (area {area:g} m²)",
         values={"area_m2": area, "pieces": pieces, "pieces_with_spare": total},
         warnings=["Tell the user this is an estimate: cutting may need more pieces."],
+    )
+
+
+def _quad_error(key: str, error: str) -> ToolResult:
+    return ToolResult(
+        ok=False, summary="No such quadrilateral", error=error, error_key=key
+    )
+
+
+def _quad_type(sq: list, right: bool, par1: bool, par2: bool) -> tuple[str, str]:
+    """The most specific name and why. sq: the squared sides ab, bc, cd, da."""
+    ab, bc, cd, da = sq
+    equal = ab == bc == cd == da
+    if right and equal:
+        return "square", "4 equal sides and 4 right angles"
+    if right:
+        return "rectangle", "4 right angles"
+    if equal:
+        return "rhombus", "4 equal sides"
+    if par1 and par2:
+        return "parallelogram", "both pairs of opposite sides are parallel"
+    if par1 or par2:
+        return "trapezoid", f"only {'AB and CD' if par1 else 'BC and DA'} are parallel"
+    if (ab == bc and cd == da) or (bc == cd and da == ab):
+        return "kite", "two pairs of equal neighbouring sides"
+    return "general", "no parallel sides and no matching pairs of sides"
+
+
+def classify_quadrilateral(ws: Workspace, points: list[list[float]]) -> ToolResult:
+    """What shape are these 4 corners, given in order around it?"""
+    if len(points) != 4:
+        return _quad_error(
+            "quad_needs_four", f"A quadrilateral needs 4 corners, got {len(points)}."
+        )
+    c = [Point(Rational(str(x)), Rational(str(y))) for x, y in points]
+    if any(Point.is_collinear(c[i - 1], c[i], c[(i + 1) % 4]) for i in range(4)):
+        return _quad_error(
+            "quad_collinear", "Three corners lie on one line (or two are the same)."
+        )
+    shape = ShapelyPolygon(points)
+    if not shape.is_valid:
+        return _quad_error(
+            "polygon_edges_cross",
+            "The edges cross: give the corners in order around the shape.",
+        )
+
+    e = [
+        (c[(i + 1) % 4].x - c[i].x, c[(i + 1) % 4].y - c[i].y) for i in range(4)
+    ]  # AB BC CD DA
+    cross = lambda u, v: u[0] * v[1] - u[1] * v[0]
+    dot = lambda u, v: u[0] * v[0] + u[1] * v[1]
+    sq = [dot(v, v) for v in e]
+    turn = 1 if shape.exterior.is_ccw else -1
+    angles = []
+    for i in range(4):  # inside angle, over 180° at a dent
+        out, back = e[i], (-e[i - 1][0], -e[i - 1][1])
+        angles.append(
+            math.degrees(
+                math.atan2(float(turn * cross(out, back)), float(dot(out, back)))
+            )
+            % 360
+        )
+
+    right = all(dot(e[i - 1], e[i]) == 0 for i in range(4))
+    kind, why = _quad_type(sq, right, cross(e[0], e[2]) == 0, cross(e[1], e[3]) == 0)
+
+    lengths = dict(zip("abcd", map(sqrt, sq)))
+    lengths |= {"p": c[0].distance(c[2]), "q": c[1].distance(c[3])}  # diagonals AC, BD
+    sid = ws.add("S", shape)
+    values = {f"{sid}.{n}": float(v) for n, v in lengths.items()}
+    values |= {f"{sid}.{n}": v for n, v in zip("ABCD", angles)}
+    values[f"{sid}.is_{kind}"] = 1.0
+    exact = {f"{sid}.{n}": t for n, v in lengths.items() if (t := exact_text(expr=v))}
+
+    name = f"{kind} quadrilateral" if kind == "general" else kind
+    return ToolResult(
+        ok=True,
+        summary=f"Quadrilateral {sid} is a {name}: {why}.",
+        values=values,
+        exact=exact,
+        ids=[sid],
     )

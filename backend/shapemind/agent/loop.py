@@ -404,6 +404,20 @@ def point_to_line(
 
 
 @agent.tool
+def classify_quadrilateral(
+    ctx: RunContext[Workspace], points: list[list[float]]
+) -> ToolResult:
+    """What kind of four-sided shape these 4 corners make (square, rectangle,
+    rhombus, parallelogram, trapezoid, kite or general), with sides, angles and diagonals.
+    Use this to check whether four corners are really a rectangle or square.
+
+    Args:
+        points: the 4 corners as [x, y], in order around the shape
+    """
+    return shapes.classify_quadrilateral(ctx.deps.workspace, points)
+
+
+@agent.tool
 def cuboid(
     ctx: RunContext[Workspace], l: float, w: float, h: float  # noqa: E741
 ) -> ToolResult:

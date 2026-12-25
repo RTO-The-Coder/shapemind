@@ -7,6 +7,7 @@ from shapemind.tools.shapes import (
     shape_overlap,
     coverage,
     count_pieces,
+    classify_quadrilateral,
 )
 from shapemind.tools.workspace import Workspace
 
@@ -215,3 +216,39 @@ def test_count_pieces_rejects_a_triangle_id():
     result = count_pieces(ws, 1, 1, area_id="T1")
 
     assert result.error_key == "unknown_area"
+
+
+@mark.parametrize(
+    "points, kind",
+    [
+        ([[0, 0], [2, 0], [2, 2], [0, 2]], "square"),
+        ([[0, 0], [0, 3], [5, 3], [5, 0]], "rectangle"),
+        ([[0, 0], [5, 0], [8, 4], [3, 4]], "rhombus"),
+        ([[0, 0], [4, 0], [5, 2], [1, 2]], "parallelogram"),
+        ([[0, 0], [6, 0], [6.2, 4], [0, 4]], "trapezoid"),
+        ([[0, 0], [2, -1], [4, 0], [2, 5]], "kite"),
+        ([[0, 0], [4, 0], [5, 3], [0, 4]], "general"),
+    ],
+)
+def test_quadrilateral_gets_its_most_specific_type(points, kind):
+    r = classify_quadrilateral(Workspace(), points)
+    assert r.ok and r.values[f"S1.is_{kind}"] == 1
+
+
+def test_quadrilateral_angles_and_diagonals():
+    r = classify_quadrilateral(Workspace(), [[0, 0], [6, 0], [6.2, 4], [0, 4]])
+    values = [r.values[f"S1.{n}"] for n in "ABCDpq"]
+    assert values == approx([90, 92.86, 87.14, 90, 7.376, 7.211], abs=0.01)
+
+
+@mark.parametrize(
+    "points, key",
+    [
+        ([[0, 0], [4, 4], [4, 0], [0, 4]], "polygon_edges_cross"),
+        ([[0, 0], [1, 0], [2, 0], [0, 3]], "quad_collinear"),
+        ([[0, 0], [1, 0], [0, 1]], "quad_needs_four"),
+    ],
+)
+def test_bad_corners_give_an_error(points, key):
+    r = classify_quadrilateral(Workspace(), points)
+    assert not r.ok and r.error_key == key

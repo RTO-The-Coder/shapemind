@@ -56,6 +56,7 @@ DISTANCE = "distance_midpoint"
 LINE = "line_through_points"
 INTERSECT = "line_intersection"
 TO_LINE = "point_to_line"
+QUAD = "classify_quadrilateral"
 CUBOID = "cuboid"
 CYLINDER = "cylinder"
 SPHERE = "sphere"
@@ -351,6 +352,24 @@ CASES = [
         [TO_LINE],
         {"foot_x": 3, "foot_y": 5},
         ["3", "5"],
+    ),
+    (
+        "I put fence posts at (0, 0), (6, 0), (6.2, 4) and (0, 4). Is it a real rectangle?",
+        [QUAD],
+        {"is_trapezoid": 1, "B": 92.8624},
+        ["trapez"],
+    ),
+    (
+        "What kind of quadrilateral has the corners (0, 0), (5, 0), (8, 4) and (3, 4)?",
+        [QUAD],
+        {"is_rhombus": 1},
+        ["rhombus"],
+    ),
+    (
+        "A floor has corners (0, 0), (0, 3), (5, 3) and (5, 0). Are its corners really right angles?",
+        [QUAD],
+        {"is_rectangle": 1, "A": 90},
+        ["90"],
     ),
     (
         "What is the volume of a box 4 long, 3 wide and 5 high?",

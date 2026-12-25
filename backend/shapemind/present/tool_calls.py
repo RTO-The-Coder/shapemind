@@ -1,7 +1,7 @@
 import json
 
 from shapemind.agent.models import REJECTED, Step
-from shapemind.present.cards import ENGLISH, number
+from shapemind.present.cards import ENGLISH, number, quad_type
 from shapemind.present.texts import Texts
 from shapemind.present.types import ToolCall
 from shapemind.tools import circles, coordinates, geometry, shapes, solids
@@ -97,6 +97,8 @@ def result_line(step: Step, args: dict, texts: Texts) -> str:
     if step.tool == "line_intersection" and f"{result.ids[0]}.x" not in result.values:
         kind = "same" if coordinates.SAME_LINE in result.warnings else "parallel"
         return texts.get(f"result.line_intersection_{kind}")
+    if step.tool == "classify_quadrilateral":
+        return texts.get("result.classify_quadrilateral", id=result.ids[0], kind=quad_type(step, texts))
     obj_id = result.ids[0]
     values = {  # "T1.c" → "c": "6,24"
         key.split(".")[1]: number(value, "", texts)

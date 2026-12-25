@@ -44,11 +44,11 @@ def outline(sid: str, geometry, step: int, **style) -> list[Shape]:
     ]
 
 
-def polygon_figure(sid: str, geometry, step: int) -> list[Shape]:
-    """The outline with its corners named P1, P2, …"""
+def polygon_figure(sid: str, geometry, step: int, names: str = "") -> list[Shape]:
+    """The outline with its corners named P1, P2, … or by the given letters."""
     corners = get_coordinates(geometry.exterior)[:-1]  # the last one repeats the first
     points = [
-        PointShape(id=f"{sid}.P{n}", x=x, y=y, label=f"P{n}", step=step)
+        PointShape(id=f"{sid}.P{n}", x=x, y=y, label=names[n - 1] if names else f"P{n}", step=step)
         for n, (x, y) in enumerate(corners, start=1)
     ]
     return [*points, *outline(sid, geometry, step)]
@@ -168,7 +168,7 @@ def sphere_figure(bid: str, v: dict, step: int, texts: Texts) -> list[Shape]:
 
 
 FIGURES = {"polygon_area", "shape_box", "compose_shapes", "shape_overlap", "coverage",
-           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "cuboid", "cylinder", "sphere"}
+           "distance_midpoint", "line_through_points", "line_intersection", "point_to_line", "classify_quadrilateral", "cuboid", "cylinder", "sphere"}
 SOLIDS = {"cuboid": cuboid_figure, "cylinder": cylinder_figure, "sphere": sphere_figure}
 
 
@@ -197,6 +197,8 @@ def figure_shapes(step: Step, ws: Workspace, used: set[str], texts: Texts = ENGL
         return distance_figure(oid, obj, values, n, texts)
     if step.tool == "line_through_points":
         return line_figure(oid, obj, n)
+    if step.tool == "classify_quadrilateral":
+        return polygon_figure(oid, obj, n, "ABCD")
     if step.tool == "point_to_line":
         given, foot = (args["px"], args["py"]), (values["foot_x"], values["foot_y"])
         shapes = [*line_figure(oid, obj, n),

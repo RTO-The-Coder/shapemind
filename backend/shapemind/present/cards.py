@@ -36,6 +36,10 @@ CARDS = {
         ("card.distance", ["distance"], ""),
         ("card.closest_point", ["foot_x", "foot_y"], ""),
     ],
+    "classify_quadrilateral": [
+        ("card.angles", ["A", "B", "C", "D"], "°"),
+        ("card.diagonals", ["p", "q"], ""),
+    ],
     "cuboid": [
         ("card.volume", ["volume"], ""),
         ("card.surface", ["surface"], ""),
@@ -121,6 +125,12 @@ def ssa_cards(step: Step, texts: Texts) -> list[ResultCard]:
     return result_cards
 
 
+def quad_type(step: Step, texts: Texts) -> str:
+    """The type's name in the turn's language, from the value "S1.is_kite"."""
+    kind = next(k.split(".is_")[1] for k in step.result.values if ".is_" in k)
+    return texts.get(f"quad.{kind}")
+
+
 def used_shapes(steps: list[Step]) -> set[str]:
     """Shapes that went into a later result, e.g. the wall and door of a combined shape."""
     used: set[str] = set()
@@ -150,6 +160,8 @@ def cards(steps: list[Step], texts: Texts = ENGLISH) -> list[ResultCard]:
                 for label, name in PIECE_CARDS
             )
             continue
+        if step.tool == "classify_quadrilateral":
+            result_cards.append(ResultCard(label=texts.get("card.type"), value=quad_type(step, texts)))
         for obj_id in (i for i in step.result.ids if i not in used):
             for label, names, unit in CARDS.get(step.tool, []):
                 if not all(f"{obj_id}.{name}" in step.result.values for name in names):
